@@ -2,6 +2,13 @@ import { useState, useMemo, useEffect } from 'react';
 import { Plus, Trash2, Printer, Save, X, Calendar, CheckCircle, AlertCircle } from 'lucide-react';
 import api from '../../api/axios';
 import { toBnNumber } from '../../utils/helpers';
+import RoutinePrintModal from '../common/RoutinePrintModal';
+import {
+  buildExamMatrixRoutineBodyHtml,
+  openRoutinePrintWindow,
+  sortClassesByHierarchy,
+  sortMatrixRowsByClassOrder,
+} from '../../utils/routinePrintHelper';
 
 const BN_DAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 
@@ -20,167 +27,17 @@ function formatBnShortDate(isoDate) {
   return toBnNumber(`${dd}/${mm}/${yyyy.slice(-2)}`);
 }
 
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-export function printMatrixExamRoutine(routine, defaultOrgName = 'আন্-নূর ইসলামিক একাডেমি') {
+export function printMatrixExamRoutine(routine, defaultOrgName = 'আন্-নূর ইসলামিক একাডেমি', printOptions = {}) {
   const matrix = routine?.schedule?.kind === 'matrix' ? routine.schedule : routine;
   if (!matrix || !Array.isArray(matrix.dates) || !Array.isArray(matrix.rows)) return;
-
-  const title = routine.title || matrix.title || 'পরীক্ষার রুটিন';
-  const startTime = matrix.startTime || 'পরীক্ষা শুরু : সকাল ৯ টা।';
-  const footerNote = matrix.footerNote || '';
-  const sigRole = matrix.signatureRole || 'প্রধান শিক্ষক,';
-  const sigName = matrix.signatureName || '';
-  const sigOrg = matrix.signatureOrg || defaultOrgName;
-
-  const headerCols = matrix.dates
-    .map((d) => {
-      const dateStr = d.dateLabel || formatBnShortDate(d.date) || 'তারিখ';
-      const dayStr = d.dayLabel || getBnDayFromIso(d.date) || '';
-      return `<th><div>${escapeHtml(dateStr)}</div>${dayStr ? `<div style="font-weight:600;margin-top:2px;">${escapeHtml(dayStr)}</div>` : ''}</th>`;
-    })
-    .join('');
-
-  const bodyRows = matrix.rows
-    .map((row, idx) => {
-      const cells = matrix.dates
-        .map((d) => {
-          const val = (row.cells && row.cells[d.id] ? String(row.cells[d.id]).trim() : '') || '-';
-          return `<td>${escapeHtml(val).replace(/\n/g, '<br/>')}</td>`;
-        })
-        .join('');
-      return `<tr class="${idx % 2 === 1 ? 'zebra' : ''}">
-        <td class="class-col">${escapeHtml(row.className)}</td>
-        ${cells}
-      </tr>`;
-    })
-    .join('');
-
-  const html = `<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <title>${escapeHtml(title)}</title>
-  <style>
-    @page { size: A4 landscape; margin: 12mm 14mm; }
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Noto Sans Bengali', 'SolaimanLipi', 'Kalpurush', Arial, sans-serif;
-      color: #111827;
-      margin: 0;
-      padding: 0;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .sheet { width: 100%; }
-    .title {
-      text-align: center;
-      font-size: 22px;
-      font-weight: 800;
-      margin: 0 0 8px 0;
-      letter-spacing: 0.2px;
-    }
-    .sub-time {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      margin-bottom: 14px;
-    }
-    th, td {
-      border: 1.5px solid #1f2937;
-      padding: 7px 6px;
-      text-align: center;
-      vertical-align: middle;
-      font-size: 14px;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-    thead th {
-      background-color: #b8b5b2;
-      font-weight: 800;
-      font-size: 14px;
-    }
-    tbody tr.zebra td {
-      background-color: #d6d3d1;
-    }
-    tbody td.class-col {
-      font-weight: 700;
-      width: 95px;
-    }
-    .footer-wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 24px;
-      margin-top: 8px;
-    }
-    .note-box {
-      border: 1.5px solid #1f2937;
-      padding: 8px 12px;
-      font-size: 13.5px;
-      line-height: 1.5;
-      max-width: 64%;
-      min-width: 340px;
-      font-weight: 600;
-    }
-    .sig-box {
-      text-align: center;
-      font-size: 14px;
-      line-height: 1.45;
-      font-weight: 700;
-      min-width: 220px;
-      margin-left: auto;
-    }
-  </style>
-</head>
-<body>
-  <div class="sheet">
-    <h1 class="title">${escapeHtml(title)}</h1>
-    ${startTime ? `<div class="sub-time">${escapeHtml(startTime)}</div>` : ''}
-    <table>
-      <thead>
-        <tr>
-          <th style="width:95px;">তারিখ</th>
-          ${headerCols}
-        </tr>
-      </thead>
-      <tbody>
-        ${bodyRows}
-      </tbody>
-    </table>
-    <div class="footer-wrap">
-      ${footerNote ? `<div class="note-box">${escapeHtml(footerNote).replace(/\n/g, '<br/>')}</div>` : '<div></div>'}
-      <div class="sig-box">
-        ${sigRole ? `<div>${escapeHtml(sigRole)}</div>` : ''}
-        ${sigName ? `<div>${escapeHtml(sigName)}</div>` : ''}
-        ${sigOrg ? `<div>${escapeHtml(sigOrg)}</div>` : ''}
-      </div>
-    </div>
-  </div>
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.print(); }, 250);
-    };
-  </script>
-</body>
-</html>`;
-
-  const w = window.open('', '_blank', 'width=1100,height=750');
-  if (!w) return;
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
+  const { docTitle, bodyHtml } = buildExamMatrixRoutineBodyHtml(routine, defaultOrgName);
+  openRoutinePrintWindow({
+    docTitle,
+    bodyHtml,
+    orientation: printOptions.orientation || 'portrait',
+    copies: printOptions.copies || 1,
+    includeHeader: printOptions.includeHeader !== false,
+  });
 }
 
 export function MatrixRoutinePreviewTable({ routine }) {
@@ -210,7 +67,7 @@ export function MatrixRoutinePreviewTable({ routine }) {
             </tr>
           </thead>
           <tbody>
-            {(matrix.rows || []).map((row, idx) => (
+            {sortMatrixRowsByClassOrder(matrix.rows || []).map((row, idx) => (
               <tr key={row.id || idx} style={{ background: idx % 2 === 1 ? '#e2e8f0' : '#ffffff' }}>
                 <td style={{ border: '1px solid #94a3b8', textAlign: 'center', fontWeight: 700, color: '#0f172a' }}>
                   {row.className}
@@ -276,7 +133,7 @@ export default function MatrixExamRoutineBuilder({
   }, [subjects, fetchedSubjects]);
 
   const sortedClasses = useMemo(() => {
-    return [...classes].sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    return sortClassesByHierarchy(classes);
   }, [classes]);
 
   const [title, setTitle] = useState(
@@ -301,7 +158,7 @@ export default function MatrixExamRoutineBuilder({
   });
 
   const [rows, setRows] = useState(() => {
-    if (existingMatrix?.rows?.length) return existingMatrix.rows;
+    if (existingMatrix?.rows?.length) return sortMatrixRowsByClassOrder(existingMatrix.rows);
     if (sortedClasses.length > 0) {
       return sortedClasses.map((c, idx) => ({
         id: `r_${c._id || idx}`,
@@ -333,6 +190,7 @@ export default function MatrixExamRoutineBuilder({
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   const availableClassesToAdd = useMemo(() => {
     const usedNames = new Set(rows.map((r) => String(r.className || '').trim().toLowerCase()));
@@ -478,7 +336,7 @@ export default function MatrixExamRoutineBuilder({
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() => printMatrixExamRoutine(buildPayload(), madrasahName)}
+            onClick={() => setIsPrintModalOpen(true)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
             <Printer size={15} /> প্রিন্ট প্রিভিউ
@@ -832,6 +690,13 @@ export default function MatrixExamRoutineBuilder({
           />
         </div>
       </div>
+
+      <RoutinePrintModal
+        isOpen={isPrintModalOpen}
+        onClose={() => setIsPrintModalOpen(false)}
+        onConfirmPrint={(opts) => printMatrixExamRoutine(buildPayload(), madrasahName, opts)}
+        modalTitle="পরীক্ষার রুটিন প্রিন্ট সেটিংস"
+      />
     </div>
   );
 }

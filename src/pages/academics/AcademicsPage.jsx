@@ -4,6 +4,7 @@ import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
 import { getMadrasahInfo } from '../../utils/helpers';
 import MatrixClassRoutineBuilder, { MatrixClassRoutinePreviewTable, printMatrixClassRoutine } from '../../components/academics/MatrixClassRoutineBuilder';
+import RoutinePrintModal from '../../components/common/RoutinePrintModal';
 
 export default function AcademicsPage() {
   const { user } = useAuthStore();
@@ -26,6 +27,7 @@ export default function AcademicsPage() {
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
+  const [printMatrixTarget, setPrintMatrixTarget] = useState(null);
 
   // Academic Year State
   const [academicYears, setAcademicYears] = useState([]);
@@ -781,7 +783,7 @@ export default function AcademicsPage() {
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        onClick={() => printMatrixClassRoutine(m, getMadrasahInfo(user).madrasahName)}
+                        onClick={() => setPrintMatrixTarget(m)}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                       >
                         <Printer size={14} /> প্রিন্ট
@@ -1309,6 +1311,17 @@ export default function AcademicsPage() {
           </div>
         </div>
       )}
+
+      <RoutinePrintModal
+        isOpen={Boolean(printMatrixTarget)}
+        onClose={() => setPrintMatrixTarget(null)}
+        onConfirmPrint={(opts) => {
+          if (printMatrixTarget) {
+            printMatrixClassRoutine(printMatrixTarget, getMadrasahInfo(user).madrasahName, opts);
+          }
+        }}
+        modalTitle="ক্লাস রুটিন প্রিন্ট সেটিংস"
+      />
 
       <style>{`
         @keyframes slideDown {

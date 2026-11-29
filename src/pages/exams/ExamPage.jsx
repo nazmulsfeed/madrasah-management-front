@@ -4,6 +4,8 @@ import { Plus, FileText, CheckCircle, AlertCircle, ArrowLeft, Save, Search, Chev
 import SeatPlanGenerator from '../../components/exams/SeatPlanGenerator';
 import AdmitCardGenerator from '../../components/exams/AdmitCardGenerator';
 import MatrixExamRoutineBuilder, { MatrixRoutinePreviewTable, printMatrixExamRoutine } from '../../components/exams/MatrixExamRoutineBuilder';
+import RoutinePrintModal from '../../components/common/RoutinePrintModal';
+import { buildLegacyExamRoutineBodyHtml, openRoutinePrintWindow } from '../../utils/routinePrintHelper';
 import HifzResultsWorkspace from '../../components/exams/HifzResultsWorkspace';
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
@@ -144,6 +146,7 @@ export default function ExamPage({ initialViewMode }) {
   const [isRoutineModalOpen, setIsRoutineModalOpen] = useState(false);
   const [showMatrixBuilder, setShowMatrixBuilder] = useState(false);
   const [editingMatrixRoutine, setEditingMatrixRoutine] = useState(null);
+  const [printRoutineTarget, setPrintRoutineTarget] = useState(null);
   const [routineSubmitting, setRoutineSubmitting] = useState(false);
   const [editingRoutineId, setEditingRoutineId] = useState(null);
   const [studentRoutineData, setStudentRoutineData] = useState(null);
@@ -1896,204 +1899,19 @@ export default function ExamPage({ initialViewMode }) {
     });
   };
 
-  const handlePrintExamRoutine = (routine) => {
+  const handlePrintExamRoutine = (routine, printOptions = {}) => {
     if (!routine || !routine.schedule || routine.schedule.length === 0) {
       setToast({ type: 'error', message: 'প্রিন্ট করার মতো কোনো সময়সূচি নেই' });
       return;
     }
-
-    const printWin = window.open('', '_blank');
-    if (!printWin) {
-      alert('পপআপ ব্লক করা আছে! প্রিন্ট উইন্ডো ওপেন করতে ব্রাউজার পারমিশন দিন।');
-      return;
-    }
-
-    const streamLabel = routine.stream === 'hifz' 
-      ? 'হিফজ বিভাগ' 
-      : (routine.stream === 'noorani' ? 'নূরানী বিভাগ' : (routine.stream === 'kitab' ? 'কিতাব বিভাগ' : 'সাধারণ বিভাগ'));
-
-    const dateStr = new Date().toLocaleDateString('bn-BD', {
-      day: 'numeric', month: 'long', year: 'numeric'
+    const { docTitle, bodyHtml } = buildLegacyExamRoutineBodyHtml(routine, madrasahName);
+    openRoutinePrintWindow({
+      docTitle,
+      bodyHtml,
+      orientation: printOptions.orientation || 'portrait',
+      copies: printOptions.copies || 1,
+      includeHeader: printOptions.includeHeader !== false,
     });
-
-    const htmlContent = `
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8">
-  <title>${routine.title || 'পরীক্ষার রুটিন'} - ${routine.className || ''}</title>
-  ${getMadrasahPrintStyles('portrait')}
-  <style>
-    @page { size: A4 portrait; margin: 8mm 12mm !important; }
-    
-    .routine-banner {
-      margin: 12px 0 14px 0;
-      text-align: center;
-      position: relative;
-    }
-    .routine-badge-title {
-      display: inline-block;
-      background: #0f766e;
-      color: #ffffff;
-      padding: 6px 24px;
-      font-size: 15px;
-      font-weight: 800;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 2px 4px rgba(15, 118, 110, 0.2);
-    }
-    .routine-sub-meta {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #1e293b;
-      font-weight: 600;
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .routine-sub-meta span {
-      background: #f8fafc;
-      padding: 2.5px 12px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-
-    table.routine-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 11px;
-      border: 1.5px solid #0f766e;
-    }
-    table.routine-table th, table.routine-table td {
-      border: 1px solid #cbd5e1;
-      padding: 7px 10px;
-      vertical-align: middle;
-    }
-    table.routine-table th {
-      background: #0f766e;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 11px;
-      text-align: center;
-      letter-spacing: 0.3px;
-    }
-    table.routine-table tbody tr:nth-child(even) {
-      background-color: #f8fafc;
-    }
-    .text-center { text-align: center; }
-    .font-bold { font-weight: 700; }
-    
-    .instructions-box {
-      margin-top: 14px;
-      padding: 10px 14px;
-      border: 1.5px dashed #0f766e;
-      border-radius: 8px;
-      font-size: 10px;
-      background: rgba(15, 118, 110, 0.03);
-      page-break-inside: avoid;
-    }
-    .instructions-title {
-      font-weight: 800;
-      color: #0f766e;
-      font-size: 11px;
-      margin-bottom: 5px;
-    }
-    .instructions-list {
-      margin: 0;
-      padding-left: 18px;
-      line-height: 1.55;
-      color: #1e293b;
-    }
-    .instructions-list li {
-      margin-bottom: 2px;
-    }
-  </style>
-</head>
-<body>
-  <div class="print-sheet-container">
-    <div class="print-content-layer">
-      ${getMadrasahHeaderHtml({
-        title: '',
-        orientation: 'portrait',
-        metaLeft: `<strong>বিভাগ:</strong> ${streamLabel} ${routine.className ? `| <strong>শ্রেণি:</strong> ${routine.className}` : ''}`,
-        metaRight: `<strong>তারিখ:</strong> ${dateStr}`
-      })}
-
-      <div class="routine-banner">
-        <div class="routine-badge-title">
-          ${routine.title || 'পরীক্ষার রুটিন ও সময়সূচি'}
-        </div>
-        <div class="routine-sub-meta">
-          <span><strong>বিভাগ:</strong> ${streamLabel}</span>
-          ${routine.className ? `<span><strong>শ্রেণি:</strong> ${routine.className}</span>` : ''}
-          ${routine.examName ? `<span><strong>পরীক্ষা:</strong> ${routine.examName}</span>` : ''}
-        </div>
-      </div>
-
-      <table class="routine-table">
-        <thead>
-          <tr>
-            <th style="width: 38px;">ক্রম</th>
-            <th style="width: 140px;">তারিখ ও বার</th>
-            <th style="text-align: left; padding-left: 14px;">পরীক্ষার বিষয়</th>
-            <th style="width: 75px;">পূর্ণমান</th>
-            <th style="width: 165px;">সময়সূচি</th>
-            <th style="width: 80px;">কক্ষ নম্বর</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${routine.schedule.map((item, idx) => `
-            <tr>
-              <td class="text-center font-bold" style="color: #0f766e;">${toBnNumber(idx + 1)}</td>
-              <td class="text-center">
-                <div style="font-weight: 700; color: #0f172a; font-size: 11.5px;">${formatDateDDMMYYYY(item.date)}</div>
-                <div style="font-size: 9.5px; color: #64748b; font-weight: 600;">${item.day || getBnDayName(item.date)}</div>
-              </td>
-              <td style="font-weight: 700; font-size: 11.5px; color: #042f2e; padding-left: 14px;">
-                ${item.subjectName || item.subject || '—'}
-              </td>
-              <td class="text-center font-bold" style="color: #0f766e;">${toBnNumber(item.totalMarks || 100)}</td>
-              <td class="text-center" style="font-weight: 700; font-size: 10.5px; color: #1e293b;">
-                ${item.startTime || '—'} থেকে ${item.endTime || '—'}
-              </td>
-              <td class="text-center">
-                <span style="font-weight: 700; background: #e2e8f0; padding: 2.5px 8px; border-radius: 4px; font-size: 10px;">${item.roomNo || '১০১'}</span>
-              </td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-
-      <div class="instructions-box">
-        <div class="instructions-title">
-          <span>📋 পরীক্ষার্থীদের জন্য জরুরি নিয়মাবলী ও নির্দেশনাবলী:</span>
-        </div>
-        <ul class="instructions-list">
-          ${routine.instructions ? `<li><strong>বিশেষ নির্দেশ:</strong> ${routine.instructions}</li>` : ''}
-          <li>পরীক্ষা শুরুর অন্তত ১৫ মিনিট পূর্বে নিজ নিজ নির্ধারিত আসনে উপস্থিত থাকতে হবে।</li>
-          <li>প্রবেশপত্র (Admit Card) এবং প্রয়োজনীয় শিক্ষা উপকরণ (কলম, পেন্সিল, স্কেল ইত্যাদি) সাথে রাখতে হবে।</li>
-          <li>পরীক্ষার হলে মোবাইল ফোন বা কোনো অননুমোদিত ডিজিটাল ডিভাইস বহন সম্পূর্ণ নিষিদ্ধ।</li>
-          <li>পরীক্ষার্থীর রোল ও আইডি উত্তরপত্রে নির্ভুলভাবে লিখতে হবে।</li>
-        </ul>
-      </div>
-
-      ${getMadrasahFooterSignaturesHtml(['শ্রেণি শিক্ষক / হল সুপার', 'পরীক্ষা নিয়ন্ত্রক', 'প্রতিষ্ঠান প্রধান / পরিচালক'])}
-    </div>
-  </div>
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(() => { window.print(); }, 400);
-    });
-  </script>
-</body>
-</html>
-    `;
-
-    printWin.document.open();
-    printWin.document.write(htmlContent);
-    printWin.document.close();
   };
 
 
@@ -2899,13 +2717,7 @@ export default function ExamPage({ initialViewMode }) {
                       <button
                         type="button"
                         className="btn btn-secondary"
-                        onClick={() => {
-                          if (routine.schedule?.kind === 'matrix') {
-                            printMatrixExamRoutine(routine, madrasahName);
-                          } else {
-                            handlePrintExamRoutine(routine);
-                          }
-                        }}
+                        onClick={() => setPrintRoutineTarget(routine)}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', padding: '6px 12px' }}
                         title="রুটিন প্রিন্ট বা ডাউনলোড করুন"
                       >
@@ -5738,6 +5550,20 @@ export default function ExamPage({ initialViewMode }) {
           </div>
         </div>
       )}
+
+      <RoutinePrintModal
+        isOpen={Boolean(printRoutineTarget)}
+        onClose={() => setPrintRoutineTarget(null)}
+        onConfirmPrint={(opts) => {
+          if (!printRoutineTarget) return;
+          if (printRoutineTarget.schedule?.kind === 'matrix') {
+            printMatrixExamRoutine(printRoutineTarget, madrasahName, opts);
+          } else {
+            handlePrintExamRoutine(printRoutineTarget, opts);
+          }
+        }}
+        modalTitle="পরীক্ষার রুটিন প্রিন্ট সেটিংস"
+      />
 
       <style>{`
         @keyframes slideDown {

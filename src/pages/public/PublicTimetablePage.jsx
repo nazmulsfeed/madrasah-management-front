@@ -9,6 +9,7 @@ import PrintFooterSignatures from '../../components/common/PrintFooterSignatures
 import PrintSignatureRoleSelector, { DEFAULT_SIGNATURE_ROLES } from '../../components/common/PrintSignatureRoleSelector';
 import { getMadrasahPrintStyles } from '../../utils/madrasahPrintUtils';
 import MatrixClassRoutineBuilder, { MatrixClassRoutinePreviewTable, printMatrixClassRoutine } from '../../components/academics/MatrixClassRoutineBuilder';
+import RoutinePrintModal from '../../components/common/RoutinePrintModal';
 
 const UNCONFIGURED_EMPTY_PERIODS = [
   { period: 'পিরিয়ড ১', time: '০৮:০০ - ০৮:৪৫' },
@@ -26,7 +27,8 @@ export default function PublicTimetablePage() {
   const [timetable, setTimetable] = useState({});
   const [showMatrixBuilder, setShowMatrixBuilder] = useState(false);
   const [editingMatrix, setEditingMatrix] = useState(null);
-  const [orientation, setOrientation] = useState('landscape');
+  const [printMatrixTarget, setPrintMatrixTarget] = useState(null);
+  const [orientation, setOrientation] = useState('portrait');
   const [selectedRoles, setSelectedRoles] = useState(DEFAULT_SIGNATURE_ROLES);
 
   useEffect(() => {
@@ -108,11 +110,11 @@ export default function PublicTimetablePage() {
   };
 
   const handlePrint = () => {
-    if (viewMode === 'matrix' && matrixRoutines.length > 0) {
-      printMatrixClassRoutine(matrixRoutines[0], getMadrasahInfo(user).madrasahName);
+    if (matrixRoutines.length > 0) {
+      setPrintMatrixTarget(matrixRoutines[0]);
       return;
     }
-    window.print();
+    alert('প্রিন্ট করার মতো কোনো সম্মিলিত ক্লাস রুটিন পাওয়া যায়নি');
   };
 
   return (
@@ -527,7 +529,7 @@ export default function PublicTimetablePage() {
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                     <button
                       type="button"
-                      onClick={() => printMatrixClassRoutine(m, getMadrasahInfo(user).madrasahName)}
+                      onClick={() => setPrintMatrixTarget(m)}
                       style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f172a', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '13px' }}
                     >
                       <Printer size={14} /> প্রিন্ট
@@ -560,6 +562,17 @@ export default function PublicTimetablePage() {
             ))
           )}
         </div>
+
+      <RoutinePrintModal
+        isOpen={Boolean(printMatrixTarget)}
+        onClose={() => setPrintMatrixTarget(null)}
+        onConfirmPrint={(opts) => {
+          if (printMatrixTarget) {
+            printMatrixClassRoutine(printMatrixTarget, getMadrasahInfo(user).madrasahName, opts);
+          }
+        }}
+        modalTitle="ক্লাস রুটিন প্রিন্ট সেটিংস"
+      />
   </div>
 );
 }
