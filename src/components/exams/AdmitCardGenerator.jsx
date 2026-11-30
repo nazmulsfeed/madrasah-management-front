@@ -435,7 +435,7 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
     }
     @page {
       size: A4 ${orient};
-      margin: 4mm;
+      margin: 3mm;
     }
     html, body {
       margin: 0 !important;
@@ -453,7 +453,8 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
     }
     .a4-page-sheet {
       width: 100% !important;
-      height: ${orient === 'landscape' ? '201mm' : '288mm'} !important;
+      height: ${orient === 'landscape' ? '203mm' : '290mm'} !important;
+      padding: 1.5mm !important;
       min-height: unset !important;
       box-shadow: none !important;
       border: none !important;
@@ -1177,79 +1178,83 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
                                 {/* 3. Student Details + Photo Box */}
                                 <div className="student-details-wrapper">
                                   <div className="info-columns-container">
-                                    <div className="detail-row">
-                                      <span className="detail-label">{langMode === 'bn' ? 'নাম' : 'Name'}</span>
-                                      <span className="detail-colon">:</span>
-                                      <span className="detail-val uppercase">{sName}</span>
+                                    <div className="info-col-left">
+                                      <div className="detail-row">
+                                        <span className="detail-label">{langMode === 'bn' ? 'নাম' : 'Name'}</span>
+                                        <span className="detail-colon">:</span>
+                                        <span className="detail-val uppercase">{sName}</span>
+                                      </div>
+
+                                      {fieldToggles.studentId && (
+                                        <div className="detail-row">
+                                          <span className="detail-label">{langMode === 'bn' ? 'আইডি' : 'ID'}</span>
+                                          <span className="detail-colon">:</span>
+                                          <span className="detail-val">{sId}</span>
+                                        </div>
+                                      )}
+
+                                      <div className="detail-row">
+                                        <span className="detail-label">{langMode === 'bn' ? 'রোল নং' : 'Roll'}</span>
+                                        <span className="detail-colon">:</span>
+                                        <span className="detail-val">{sRoll}</span>
+                                      </div>
+
+                                      {fieldToggles.version && (
+                                        <div className="detail-row">
+                                          <span className="detail-label">{langMode === 'bn' ? 'ভার্সন' : 'Version'}</span>
+                                          <span className="detail-colon">:</span>
+                                          <span className="detail-val">Bangla</span>
+                                        </div>
+                                      )}
+
+                                      <div className="detail-row">
+                                        <span className="detail-label">{langMode === 'bn' ? 'শ্রেণি' : 'Class'}</span>
+                                        <span className="detail-colon">:</span>
+                                        <span className="detail-val">{className}</span>
+                                      </div>
                                     </div>
 
-                                    {fieldToggles.group && (
-                                      <div className="detail-row">
-                                        <span className="detail-label">{langMode === 'bn' ? 'গ্রুপ/বিভাগ' : 'Group'}</span>
-                                        <span className="detail-colon">:</span>
-                                        <span className="detail-val">{sGroup}</span>
-                                      </div>
-                                    )}
+                                    <div className="info-col-right">
+                                      {fieldToggles.group && (
+                                        <div className="detail-row">
+                                          <span className="detail-label">{langMode === 'bn' ? 'গ্রুপ/বিভাগ' : 'Group'}</span>
+                                          <span className="detail-colon">:</span>
+                                          <span className="detail-val">{sGroup}</span>
+                                        </div>
+                                      )}
 
-                                    {fieldToggles.studentId && (
-                                      <div className="detail-row">
-                                        <span className="detail-label">{langMode === 'bn' ? 'ছাত্র আইডি' : 'Student ID'}</span>
-                                        <span className="detail-colon">:</span>
-                                        <span className="detail-val">{sId}</span>
-                                      </div>
-                                    )}
+                                      {fieldToggles.room && (
+                                        <div className="detail-row">
+                                          <span className="detail-label">{langMode === 'bn' ? 'কক্ষ' : 'Room'}</span>
+                                          <span className="detail-colon">:</span>
+                                          <span className="detail-val room-badge">{sRoom}</span>
+                                        </div>
+                                      )}
 
-                                    {fieldToggles.room && (
-                                      <div className="detail-row">
-                                        <span className="detail-label">{langMode === 'bn' ? 'কক্ষ নম্বর' : 'Room No'}</span>
-                                        <span className="detail-colon">:</span>
-                                        <span className="detail-val room-badge">{sRoom}</span>
-                                      </div>
-                                    )}
+                                      {fieldToggles.shift && (
+                                        <div className="detail-row">
+                                          <span className="detail-label">{langMode === 'bn' ? 'শিফট' : 'Shift'}</span>
+                                          <span className="detail-colon">:</span>
+                                          <span className="detail-val">Morning</span>
+                                        </div>
+                                      )}
 
-                                    <div className="detail-row">
-                                      <span className="detail-label">{langMode === 'bn' ? 'রোল নং' : 'Roll'}</span>
-                                      <span className="detail-colon">:</span>
-                                      <span className="detail-val">{sRoll}</span>
+                                      {fieldToggles.session && (
+                                        <div className="detail-row">
+                                          <span className="detail-label">{langMode === 'bn' ? 'সেশন' : 'Session'}</span>
+                                          <span className="detail-colon">:</span>
+                                          <span className="detail-val">{new Date().getFullYear()}</span>
+                                        </div>
+                                      )}
+
+                                      {fieldToggles.section && (
+                                        <div className="detail-row">
+                                          <span className="detail-label">{langMode === 'bn' ? 'শাখা' : 'Section'}</span>
+                                          <span className="detail-colon">:</span>
+                                          <span className="detail-val">{sSection}</span>
+                                        </div>
+                                      )}
                                     </div>
-
-                                    {fieldToggles.shift && (
-                                      <div className="detail-row">
-                                        <span className="detail-label">{langMode === 'bn' ? 'শিফট' : 'Shift'}</span>
-                                        <span className="detail-colon">:</span>
-                                        <span className="detail-val">Morning</span>
-                                      </div>
-                                    )}
-
-                                    {fieldToggles.version && (
-                                      <div className="detail-row">
-                                        <span className="detail-label">{langMode === 'bn' ? 'ভার্সন' : 'Version'}</span>
-                                        <span className="detail-colon">:</span>
-                                        <span className="detail-val">Bangla</span>
-                                      </div>
-                                    )}
-
-                                    {fieldToggles.session && (
-                                      <div className="detail-row">
-                                        <span className="detail-label">{langMode === 'bn' ? 'সেশন' : 'Session'}</span>
-                                        <span className="detail-colon">:</span>
-                                        <span className="detail-val">{new Date().getFullYear()}</span>
-                                      </div>
-                                    )}
-
-                                    <div className="detail-row">
-                                      <span className="detail-label">{langMode === 'bn' ? 'শ্রেণি' : 'Class'}</span>
-                                      <span className="detail-colon">:</span>
-                                      <span className="detail-val">{className}</span>
-                                    </div>
-
-                                    {fieldToggles.section && (
-                                      <div className="detail-row">
-                                        <span className="detail-label">{langMode === 'bn' ? 'শাখা' : 'Section'}</span>
-                                        <span className="detail-colon">:</span>
-                                        <span className="detail-val">{sSection}</span>
-                                      </div>
-                                    )}
                                   </div>
 
                                   {fieldToggles.photo && (
@@ -1694,70 +1699,75 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
                       </div>
                       <div className="student-details-wrapper">
                         <div className="info-columns-container">
-                          <div className="detail-row">
-                            <span className="detail-label">{langMode === 'bn' ? 'নাম' : 'Name'}</span>
-                            <span className="detail-colon">:</span>
-                            <span className="detail-val uppercase">{sName}</span>
+                          <div className="info-col-left">
+                            <div className="detail-row">
+                              <span className="detail-label">{langMode === 'bn' ? 'নাম' : 'Name'}</span>
+                              <span className="detail-colon">:</span>
+                              <span className="detail-val uppercase">{sName}</span>
+                            </div>
+                            {fieldToggles.studentId && (
+                              <div className="detail-row">
+                                <span className="detail-label">{langMode === 'bn' ? 'আইডি' : 'ID'}</span>
+                                <span className="detail-colon">:</span>
+                                <span className="detail-val">{sId}</span>
+                              </div>
+                            )}
+                            <div className="detail-row">
+                              <span className="detail-label">{langMode === 'bn' ? 'রোল নং' : 'Roll'}</span>
+                              <span className="detail-colon">:</span>
+                              <span className="detail-val">{sRoll}</span>
+                            </div>
+                            {fieldToggles.version && (
+                              <div className="detail-row">
+                                <span className="detail-label">{langMode === 'bn' ? 'ভার্সন' : 'Version'}</span>
+                                <span className="detail-colon">:</span>
+                                <span className="detail-val">Bangla</span>
+                              </div>
+                            )}
+                            <div className="detail-row">
+                              <span className="detail-label">{langMode === 'bn' ? 'শ্রেণি' : 'Class'}</span>
+                              <span className="detail-colon">:</span>
+                              <span className="detail-val">{className}</span>
+                            </div>
                           </div>
-                          {fieldToggles.group && (
-                            <div className="detail-row">
-                              <span className="detail-label">{langMode === 'bn' ? 'গ্রুপ/বিভাগ' : 'Group'}</span>
-                              <span className="detail-colon">:</span>
-                              <span className="detail-val">{sGroup}</span>
-                            </div>
-                          )}
-                          {fieldToggles.studentId && (
-                            <div className="detail-row">
-                              <span className="detail-label">{langMode === 'bn' ? 'ছাত্র আইডি' : 'Student ID'}</span>
-                              <span className="detail-colon">:</span>
-                              <span className="detail-val">{sId}</span>
-                            </div>
-                          )}
-                          {fieldToggles.room && (
-                            <div className="detail-row">
-                              <span className="detail-label">{langMode === 'bn' ? 'কক্ষ নম্বর' : 'Room No'}</span>
-                              <span className="detail-colon">:</span>
-                              <span className="detail-val room-badge">{sRoom}</span>
-                            </div>
-                          )}
-                          <div className="detail-row">
-                            <span className="detail-label">{langMode === 'bn' ? 'রোল নং' : 'Roll'}</span>
-                            <span className="detail-colon">:</span>
-                            <span className="detail-val">{sRoll}</span>
+
+                          <div className="info-col-right">
+                            {fieldToggles.group && (
+                              <div className="detail-row">
+                                <span className="detail-label">{langMode === 'bn' ? 'গ্রুপ/বিভাগ' : 'Group'}</span>
+                                <span className="detail-colon">:</span>
+                                <span className="detail-val">{sGroup}</span>
+                              </div>
+                            )}
+                            {fieldToggles.room && (
+                              <div className="detail-row">
+                                <span className="detail-label">{langMode === 'bn' ? 'কক্ষ' : 'Room'}</span>
+                                <span className="detail-colon">:</span>
+                                <span className="detail-val room-badge">{sRoom}</span>
+                              </div>
+                            )}
+                            {fieldToggles.shift && (
+                              <div className="detail-row">
+                                <span className="detail-label">{langMode === 'bn' ? 'শিফট' : 'Shift'}</span>
+                                <span className="detail-colon">:</span>
+                                <span className="detail-val">Morning</span>
+                              </div>
+                            )}
+                            {fieldToggles.session && (
+                              <div className="detail-row">
+                                <span className="detail-label">{langMode === 'bn' ? 'সেশন' : 'Session'}</span>
+                                <span className="detail-colon">:</span>
+                                <span className="detail-val">{new Date().getFullYear()}</span>
+                              </div>
+                            )}
+                            {fieldToggles.section && (
+                              <div className="detail-row">
+                                <span className="detail-label">{langMode === 'bn' ? 'শাখা' : 'Section'}</span>
+                                <span className="detail-colon">:</span>
+                                <span className="detail-val">{sSection}</span>
+                              </div>
+                            )}
                           </div>
-                          {fieldToggles.shift && (
-                            <div className="detail-row">
-                              <span className="detail-label">{langMode === 'bn' ? 'শিফট' : 'Shift'}</span>
-                              <span className="detail-colon">:</span>
-                              <span className="detail-val">Morning</span>
-                            </div>
-                          )}
-                          {fieldToggles.version && (
-                            <div className="detail-row">
-                              <span className="detail-label">{langMode === 'bn' ? 'ভার্সন' : 'Version'}</span>
-                              <span className="detail-colon">:</span>
-                              <span className="detail-val">Bangla</span>
-                            </div>
-                          )}
-                          {fieldToggles.session && (
-                            <div className="detail-row">
-                              <span className="detail-label">{langMode === 'bn' ? 'সেশন' : 'Session'}</span>
-                              <span className="detail-colon">:</span>
-                              <span className="detail-val">{new Date().getFullYear()}</span>
-                            </div>
-                          )}
-                          <div className="detail-row">
-                            <span className="detail-label">{langMode === 'bn' ? 'শ্রেণি' : 'Class'}</span>
-                            <span className="detail-colon">:</span>
-                            <span className="detail-val">{className}</span>
-                          </div>
-                          {fieldToggles.section && (
-                            <div className="detail-row">
-                              <span className="detail-label">{langMode === 'bn' ? 'শাখা' : 'Section'}</span>
-                              <span className="detail-colon">:</span>
-                              <span className="detail-val">{sSection}</span>
-                            </div>
-                          )}
                         </div>
                         {fieldToggles.photo && (
                           <div className="student-photo-box">
@@ -2450,7 +2460,7 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
           width: 100%;
           height: 100%;
           box-sizing: border-box;
-          padding: 3.5mm 5mm 5mm 5mm;
+          padding: 3mm 4.5mm 3.5mm 4.5mm;
           position: relative;
           display: flex;
           flex-direction: column;
@@ -2523,14 +2533,16 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
 
         /* 2. Admit Pill & Date */
         .badge-date-row {
-          display: flex;
-          justify-content: center;
+          display: grid;
+          grid-template-columns: 1fr auto 1fr;
           align-items: center;
-          position: relative;
+          gap: 4px;
           margin-bottom: 2mm;
         }
 
         .admit-pill {
+          grid-column: 2;
+          justify-self: center;
           background: #2563eb;
           color: #ffffff;
           font-family: Arial, Helvetica, sans-serif;
@@ -2541,13 +2553,14 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
           display: inline-block;
           text-transform: uppercase;
           letter-spacing: 0.5px;
+          white-space: nowrap;
         }
 
         .issue-date-label {
-          position: absolute;
-          right: 0;
-          top: 50%;
-          transform: translateY(-50%);
+          grid-column: 3;
+          justify-self: end;
+          text-align: right;
+          white-space: nowrap;
           font-family: Arial, Helvetica, sans-serif;
           font-size: 7.5pt;
           font-weight: 700;
@@ -2559,36 +2572,61 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
-          gap: 3mm;
-          flex-grow: 1;
+          gap: 2.5mm;
+          width: 100%;
+          box-sizing: border-box;
+          flex: 0 1 auto;
+          margin: auto 0;
+          min-height: 0;
         }
 
         .info-columns-container {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          column-gap: 4mm;
-          row-gap: 1.2mm;
-          flex-grow: 1;
+          display: flex;
+          align-items: stretch;
+          gap: 0;
+          flex: 1 1 0%;
+          min-width: 0;
+        }
+
+        .info-col-left {
+          flex: 1 1 0%;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.7mm;
+          padding-right: 2mm;
+          border-right: 1px solid #cbd5e1;
+        }
+
+        .info-col-right {
+          flex: 0 0 auto;
+          max-width: 44%;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.7mm;
+          padding-left: 2.5mm;
         }
 
         .detail-row {
           display: flex;
-          align-items: baseline;
+          align-items: flex-start;
+          min-width: 0;
           font-family: Arial, Helvetica, sans-serif;
           font-size: 8.5pt;
-          line-height: 1.25;
+          line-height: 1.2;
         }
 
         .detail-label {
           font-weight: 700;
           color: #000000;
-          width: 22mm;
+          width: 14.5mm;
           flex-shrink: 0;
           white-space: nowrap;
         }
 
         .detail-colon {
-          width: 3.5mm;
+          width: 2.5mm;
           text-align: center;
           font-weight: 700;
           color: #000000;
@@ -2598,9 +2636,11 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
         .detail-val {
           font-weight: 700;
           color: #000000;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          flex: 1;
+          min-width: 0;
+          white-space: normal;
+          word-break: normal;
+          overflow-wrap: break-word;
         }
 
         .detail-val.uppercase {
@@ -2608,12 +2648,10 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
         }
 
         .room-badge {
-          background: #000000;
-          color: #ffffff !important;
-          padding: 0.5px 6px;
-          border-radius: 3px;
-          display: inline-block;
-          font-weight: 800;
+          background: transparent;
+          color: #000000 !important;
+          padding: 0;
+          font-weight: 700;
         }
 
         .student-photo-box {
@@ -2641,9 +2679,10 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
           font-style: italic;
           font-size: 9.5pt;
           text-align: center;
-          margin: 2mm 0;
-          line-height: 1.25;
+          margin: 1mm 0;
+          line-height: 1.2;
           color: #000000;
+          flex-shrink: 0;
         }
 
         .permission-statement .exam-name {
@@ -2657,9 +2696,10 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
           display: flex;
           justify-content: space-between;
           align-items: flex-end;
-          padding-top: 1.5mm;
-          padding-bottom: 2mm;
-          margin-top: 2mm;
+          padding-top: 1mm;
+          padding-bottom: 1mm;
+          margin-top: 1mm;
+          flex-shrink: 0;
         }
 
         .signature-block {
@@ -2671,8 +2711,8 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
         }
 
         .signature-svg {
-          width: 34mm;
-          height: 10mm;
+          width: 32mm;
+          height: 7.5mm;
           margin-bottom: -1mm;
         }
 
@@ -2706,7 +2746,7 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
         .a4-sheet-layout-4 .admit-pill { font-size: 8pt; padding: 1px 10px; }
         .a4-sheet-layout-4 .issue-date-label { font-size: 6.5pt; }
         .a4-sheet-layout-4 .detail-row { font-size: 7.5pt; }
-        .a4-sheet-layout-4 .detail-label { width: 17mm; }
+        .a4-sheet-layout-4 .detail-label { width: 13mm; }
         .a4-sheet-layout-4 .student-photo-box { width: 20mm; height: 24mm; }
         .a4-sheet-layout-4 .permission-statement { font-size: 8pt; margin: 1mm 0; }
         .a4-sheet-layout-4 .signature-svg { width: 28mm; height: 8mm; }
@@ -2717,7 +2757,7 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
         .a4-sheet-layout-6 .admit-pill { font-size: 7pt; padding: 1px 8px; }
         .a4-sheet-layout-6 .issue-date-label { font-size: 6pt; }
         .a4-sheet-layout-6 .detail-row { font-size: 6.5pt; line-height: 1.15; }
-        .a4-sheet-layout-6 .detail-label { width: 14mm; }
+        .a4-sheet-layout-6 .detail-label { width: 11mm; }
         .a4-sheet-layout-6 .student-photo-box { width: 16mm; height: 19mm; }
         .a4-sheet-layout-6 .permission-statement { font-size: 6.5pt; margin: 0.5mm 0; }
         .a4-sheet-layout-6 .signature-svg { width: 22mm; height: 6mm; }
@@ -3068,10 +3108,10 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
         }
         .a4-page-sheet.a4-landscape.a4-sheet-layout-4 .detail-row {
           font-size: calc(10.5pt * var(--admit-font-scale, 1));
-          line-height: 1.24;
+          line-height: 1.18;
         }
         .a4-page-sheet.a4-landscape.a4-sheet-layout-4 .detail-label {
-          width: 24mm;
+          width: 17mm;
         }
         .a4-page-sheet.a4-landscape.a4-sheet-layout-4 .student-photo-box {
           width: 19mm;
@@ -3267,15 +3307,15 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
            ============================================================== */
         @page {
           size: A4 ${(printMode === 'backside_only' || pageOrientation === 'landscape') ? 'landscape' : 'portrait'};
-          margin: 4mm;
+          margin: 3mm;
         }
         @page admit-landscape {
           size: A4 landscape;
-          margin: 4mm;
+          margin: 3mm;
         }
         @page admit-portrait {
           size: A4 portrait;
-          margin: 4mm;
+          margin: 3mm;
         }
 
         @media print {
@@ -3314,7 +3354,8 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
           .a4-page-sheet {
             page: admit-portrait;
             width: 100% !important;
-            height: 288mm !important;
+            height: 290mm !important;
+            padding: 1.5mm !important;
             min-height: unset !important;
             box-shadow: none !important;
             border: none !important;
@@ -3326,7 +3367,8 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
           .a4-page-sheet.a4-landscape {
             page: admit-landscape;
             width: 100% !important;
-            height: 201mm !important;
+            height: 203mm !important;
+            padding: 1.5mm !important;
             min-height: unset !important;
             max-height: 201mm !important;
           }
