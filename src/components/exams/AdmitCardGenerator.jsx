@@ -48,12 +48,172 @@ const getSafeStr = (val, fallback = '—') => {
   return str || fallback;
 };
 
-const getStudentDisplayName = (student, fallback = '—') => {
+const BN_DIGIT_TO_EN = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+const toEnDigits = (val) => String(val ?? '').replace(/[০-৯]/g, (d) => BN_DIGIT_TO_EN[d] || d);
+
+const normBnKey = (val) =>
+  String(val ?? '')
+    .normalize('NFC')
+    .trim()
+    .toLowerCase()
+    .replace(/য়/g, 'য়')
+    .replace(/ী/g, 'ি')
+    .replace(/ূ/g, 'ু')
+    .replace(/\s+/g, ' ');
+
+const BN_CLASS_TO_EN = {
+  'প্লে': 'Play', 'প্লে গ্রুপ': 'Play',
+  'নার্সারি': 'Nursery', 'কেজি': 'KG',
+  'প্রথম': '1', '১ম': '1', 'প্রথম শ্রেণি': '1',
+  'দ্বিতিয়': '2', '২য়': '2', 'দ্বিতিয় শ্রেণি': '2',
+  'তৃতিয়': '3', '৩য়': '3', 'তৃতিয় শ্রেণি': '3',
+  'চতুর্থ': '4', '৪র্থ': '4', 'চতুর্থ শ্রেণি': '4',
+  'পঞ্চম': '5', '৫ম': '5', 'পঞ্চম শ্রেণি': '5',
+  'ষষ্ঠ': '6', '৬ষ্ঠ': '6', 'ষষ্ঠ শ্রেণি': '6',
+  'সপ্তম': '7', '৭ম': '7', 'সপ্তম শ্রেণি': '7',
+  'অষ্টম': '8', '৮ম': '8', 'অষ্টম শ্রেণি': '8',
+  'নবম': '9', '৯ম': '9', 'নবম শ্রেণি': '9',
+  'দশম': '10', '১০ম': '10', 'দশম শ্রেণি': '10',
+  'নুরানি': 'Noorani', 'নুরানি বিভাগ': 'Noorani',
+  'মক্তব': 'Maktab', 'মক্তব বিভাগ': 'Maktab',
+  'নাজেরা': 'Nazera', 'নাজেরা বিভাগ': 'Nazera',
+  'হিফজ': 'Hifz', 'হেফজ': 'Hifz', 'হিফজ বিভাগ': 'Hifz', 'হেফজ বিভাগ': 'Hifz',
+  'উর্দু': 'Urdu', 'উর্দু জামাত': 'Urdu',
+  'তাইসির': 'Taisir', 'তাইসির জামাত': 'Taisir',
+  'মিযান': 'Mizan', 'মিযান মুনশায়িব': 'Mizan', 'মিযান মুনশায়িব জামাত': 'Mizan', 'মিযান মুনশায়েব জামাত': 'Mizan',
+};
+
+const BN_SECTION_TO_EN = {
+  'ক': 'Ka', 'খ': 'Kha', 'গ': 'Ga', 'ঘ': 'Gha', 'ঙ': 'Uma', 'চ': 'Cha',
+  'কোন সেকশন নাই': 'N/A', 'none': 'N/A',
+};
+
+const BN_GROUP_TO_EN = {
+  'মক্তব': 'Maktab', 'মক্তব বিভাগ': 'Maktab',
+  'নুরানি': 'Noorani', 'নুরানি বিভাগ': 'Noorani',
+  'নাজেরা': 'Nazera', 'নাজেরা বিভাগ': 'Nazera',
+  'হিফজ': 'Hifz', 'হেফজ': 'Hifz', 'হিফজ বিভাগ': 'Hifz', 'হেফজ বিভাগ': 'Hifz',
+  'কিতাব': 'Kitab', 'কিতাব বিভাগ': 'Kitab',
+  'সাধারণ': 'General', 'সাধারণ বিভাগ': 'General',
+  'বিজ্ঞান': 'Science', 'মানবিক': 'Arts', 'ব্যবসায় শিক্ষা': 'Commerce',
+};
+
+const BN_EXAM_REPLACEMENTS = [
+  ['অর্ধ-বার্ষিক পরীক্ষা', 'Half-Yearly Examination'],
+  ['অর্ধবার্ষিক পরীক্ষা', 'Half-Yearly Examination'],
+  ['বার্ষিক পরীক্ষা', 'Annual Examination'],
+  ['সাময়িক পরীক্ষা', 'Term Examination'],
+  ['নির্বাচনী পরীক্ষা', 'Test Examination'],
+  ['মডেল টেস্ট', 'Model Test'],
+  ['মাসিক পরীক্ষা', 'Monthly Test'],
+  ['সাপ্তাহিক পরীক্ষা', 'Weekly Test'],
+  ['১ম', '1st'], ['২য়', '2nd'], ['৩য়', '3rd'],
+];
+
+const translateMapped = (val, map, fallback) => {
+  const raw = getSafeStr(val, fallback);
+  const key = normBnKey(raw);
+  if (map[key]) return map[key];
+  return toEnDigits(raw);
+};
+
+const translateExamTitleToEn = (title) => {
+  let out = String(title || '').normalize('NFC').replace(/য়/g, 'য়');
+  for (const [bn, en] of BN_EXAM_REPLACEMENTS) {
+    out = out.split(bn).join(en);
+  }
+  return toEnDigits(out).trim();
+};
+
+const formatCardIssueDate = (isoDate, langMode) => {
+  const formatted = formatDateDDMMYYYY(isoDate);
+  return langMode === 'en' ? toEnDigits(formatted) : formatted;
+};
+
+const getAdmitCardDisplayFields = ({
+  student,
+  currentClass,
+  currentExam,
+  selectedSection,
+  studentRooms,
+  commonRoomNo,
+  langMode,
+}) => {
+  const sid = student._id || student.id;
+  const isEn = langMode === 'en';
+  const rawRoll = getSafeStr(student.currentEnrollment?.rollNumber || student.rollNumber || student.roll, '—');
+  const rawId = getSafeStr(student.studentId || student.admissionNumber, '—');
+  const rawSection = getSafeStr(student.currentEnrollment?.section || student.section || (selectedSection !== 'all' ? selectedSection : '—'), '—');
+  const rawGroup = getSafeStr(student.department || student.currentEnrollment?.department || student.stream, 'All');
+  const rawRoom = getSafeStr(studentRooms[sid] || commonRoomNo, '১০২');
+  const rawExam = getSafeStr(currentExam?.englishName || currentExam?.name || currentExam?.title, 'Annual Examination 2026');
+  const rawClass = getSafeStr(currentClass?.englishName || currentClass?.name || currentClass?.banglaName || currentClass?.code, '');
+
+  return {
+    sid,
+    sName: getStudentDisplayName(student, 'MD. STUDENT', langMode),
+    sRoll: isEn ? toEnDigits(rawRoll) : rawRoll,
+    sId: isEn ? toEnDigits(rawId) : rawId,
+    sSection: isEn ? translateMapped(rawSection, BN_SECTION_TO_EN, '—') : rawSection,
+    sGroup: isEn ? translateMapped(rawGroup, BN_GROUP_TO_EN, 'All') : rawGroup,
+    sRoom: isEn ? toEnDigits(rawRoom) : rawRoom,
+    sPhoto: student.photo || student.user?.photo || boyAvatarSvg,
+    examTitle: isEn ? translateExamTitleToEn(rawExam) : rawExam,
+    className: isEn ? translateMapped(rawClass, BN_CLASS_TO_EN, '') : rawClass,
+  };
+};
+
+const BN_TO_EN_CHAR = {
+  'অ': 'o', 'আ': 'a', 'ই': 'i', 'ঈ': 'ee', 'উ': 'u', 'ঊ': 'oo', 'ঋ': 'ri',
+  'এ': 'e', 'ঐ': 'oi', 'ও': 'o', 'ঔ': 'ou',
+  'া': 'a', 'ি': 'i', 'ী': 'i', 'ু': 'u', 'ূ': 'u', 'ৃ': 'ri', 'ে': 'e', 'ৈ': 'oi', 'ো': 'o', 'ৌ': 'ou',
+  'ক': 'k', 'খ': 'kh', 'গ': 'g', 'ঘ': 'gh', 'ঙ': 'ng',
+  'চ': 'ch', 'ছ': 'chh', 'জ': 'j', 'ঝ': 'jh', 'ঞ': 'n',
+  'ট': 't', 'ঠ': 'th', 'ড': 'd', 'ঢ': 'dh', 'ণ': 'n',
+  'ত': 't', 'থ': 'th', 'দ': 'd', 'ধ': 'dh', 'ন': 'n',
+  'প': 'p', 'ফ': 'f', 'ব': 'b', 'ভ': 'bh', 'ম': 'm',
+  'য': 'j', 'র': 'r', 'ল': 'l', 'শ': 'sh', 'ষ': 'sh', 'স': 's', 'হ': 'h',
+  'ড়': 'r', 'ঢ়': 'rh', 'য়': 'y', 'ৎ': 't', 'ং': 'ng', 'ঃ': 'h', 'ঁ': '',
+  '্': '',
+};
+
+const transliterateBnToEn = (text) => {
+  const str = String(text || '')
+    .normalize('NFC')
+    .replace(/য়/g, 'য়')
+    .replace(/ড়/g, 'ড়')
+    .replace(/ঢ়/g, 'ঢ়')
+    .replace(/মোঃ|মো:|মুহাম্মদ|মোহাম্মদ/g, 'MD.')
+    .replace(/ক্ষ/g, 'kh');
+  let out = '';
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str[i];
+    out += BN_TO_EN_CHAR[ch] !== undefined ? BN_TO_EN_CHAR[ch] : ch;
+  }
+  return toEnDigits(out).replace(/\s+/g, ' ').trim();
+};
+
+const getStudentDisplayName = (student, fallback = '—', langMode = 'en') => {
   if (!student) return fallback;
   const userFull = `${student.user?.firstName || ''} ${student.user?.lastName || ''}`.trim();
   const directFull = `${student.firstName || ''} ${student.lastName || ''}`.trim();
-  return getSafeStr(
-    student.user?.fullName ||
+  if (langMode === 'bn') {
+    return getSafeStr(
+      student.banglaName ||
+        student.user?.banglaName ||
+        student.user?.fullName ||
+        userFull ||
+        student.user?.name ||
+        student.fullName ||
+        directFull ||
+        student.name,
+      fallback
+    );
+  }
+  const candidate = getSafeStr(
+    student.englishName ||
+      student.user?.englishName ||
+      student.user?.fullName ||
       userFull ||
       student.user?.name ||
       student.fullName ||
@@ -62,6 +222,7 @@ const getStudentDisplayName = (student, fallback = '—') => {
       student.banglaName,
     fallback
   );
+  return /[\u0980-\u09FF]/.test(candidate) ? transliterateBnToEn(candidate) : candidate;
 };
 
 export default function AdmitCardGenerator({ exams = [], classes = [] }) {
@@ -1128,16 +1289,15 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
                       {/* A4 Sheet Container */}
                       <div className={`a4-page-sheet a4-sheet-layout-${cardsPerPage} ${pageOrientation === 'landscape' ? 'a4-landscape' : ''}`}>
                       {pageStudents.map((student) => {
-                        const sid = student._id || student.id;
-                        const sName = getStudentDisplayName(student, 'MD. STUDENT');
-                        const sRoll = getSafeStr(student.currentEnrollment?.rollNumber || student.rollNumber || student.roll, '—');
-                        const sId = getSafeStr(student.studentId || student.admissionNumber, '—');
-                        const sSection = getSafeStr(student.currentEnrollment?.section || student.section || (selectedSection !== 'all' ? selectedSection : '—'), '—');
-                        const sGroup = getSafeStr(student.department || student.currentEnrollment?.department || student.stream, 'All');
-                        const sRoom = getSafeStr(studentRooms[sid] || commonRoomNo, '১০২');
-                        const sPhoto = student.photo || student.user?.photo || boyAvatarSvg;
-                        const examTitle = getSafeStr(currentExam?.name || currentExam?.title, 'Annual Examination 2026');
-                        const className = getSafeStr(currentClass?.name || currentClass?.banglaName || currentClass?.code, '');
+                        const { sid, sName, sRoll, sId, sSection, sGroup, sRoom, sPhoto, examTitle, className } = getAdmitCardDisplayFields({
+                          student,
+                          currentClass,
+                          currentExam,
+                          selectedSection,
+                          studentRooms,
+                          commonRoomNo,
+                          langMode,
+                        });
 
                         return (
                           <div key={sid} className="admit-card">
@@ -1170,7 +1330,7 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
                                   </div>
                                   {fieldToggles.issueDate && (
                                     <div className="issue-date-label">
-                                      <span>{langMode === 'bn' ? 'ইস্যুর তারিখ:' : 'Issue Date:'}</span> <span>{formatDateDDMMYYYY(issueDate)}</span>
+                                      <span>{langMode === 'bn' ? 'ইস্যুর তারিখ:' : 'Issue Date:'}</span> <span>{formatCardIssueDate(issueDate, langMode)}</span>
                                     </div>
                                   )}
                                 </div>
@@ -1658,16 +1818,15 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
             <React.Fragment key={`print-group-${pageIdx}`}>
               <div className={`a4-page-sheet a4-sheet-layout-${cardsPerPage} ${pageOrientation === 'landscape' ? 'a4-landscape' : ''}`}>
             {pageStudents.map((student) => {
-              const sid = student._id || student.id;
-              const sName = getStudentDisplayName(student, 'MD. STUDENT');
-              const sRoll = getSafeStr(student.currentEnrollment?.rollNumber || student.rollNumber || student.roll, '—');
-              const sId = getSafeStr(student.studentId || student.admissionNumber, '—');
-              const sSection = getSafeStr(student.currentEnrollment?.section || student.section || (selectedSection !== 'all' ? selectedSection : '—'), '—');
-              const sGroup = getSafeStr(student.department || student.currentEnrollment?.department || student.stream, 'All');
-              const sRoom = getSafeStr(studentRooms[sid] || commonRoomNo, '১০২');
-              const sPhoto = student.photo || student.user?.photo || boyAvatarSvg;
-              const examTitle = getSafeStr(currentExam?.name || currentExam?.title, 'Annual Examination 2026');
-              const className = getSafeStr(currentClass?.name || currentClass?.banglaName || currentClass?.code, '');
+              const { sid, sName, sRoll, sId, sSection, sGroup, sRoom, sPhoto, examTitle, className } = getAdmitCardDisplayFields({
+                student,
+                currentClass,
+                currentExam,
+                selectedSection,
+                studentRooms,
+                commonRoomNo,
+                langMode,
+              });
 
               return (
                 <div key={`print-${sid}`} className="admit-card">
@@ -1693,7 +1852,7 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
                         </div>
                         {fieldToggles.issueDate && (
                           <div className="issue-date-label">
-                            <span>{langMode === 'bn' ? 'ইস্যুর তারিখ:' : 'Issue Date:'}</span> <span>{formatDateDDMMYYYY(issueDate)}</span>
+                            <span>{langMode === 'bn' ? 'ইস্যুর তারিখ:' : 'Issue Date:'}</span> <span>{formatCardIssueDate(issueDate, langMode)}</span>
                           </div>
                         )}
                       </div>
