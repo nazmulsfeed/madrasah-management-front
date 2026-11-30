@@ -6,6 +6,7 @@ import RoutinePrintModal from '../common/RoutinePrintModal';
 import {
   buildExamMatrixRoutineBodyHtml,
   openRoutinePrintWindow,
+  scaleRem,
   sortClassesByHierarchy,
   sortMatrixRowsByClassOrder,
 } from '../../utils/routinePrintHelper';
@@ -37,22 +38,24 @@ export function printMatrixExamRoutine(routine, defaultOrgName = 'আন্-ন�
     orientation: printOptions.orientation || 'portrait',
     copies: printOptions.copies || 1,
     includeHeader: printOptions.includeHeader !== false,
+    fontScale: printOptions.fontScale || 1,
   });
 }
 
-export function MatrixRoutinePreviewTable({ routine }) {
+export function MatrixRoutinePreviewTable({ routine, fontScale = 1 }) {
   const matrix = routine?.schedule?.kind === 'matrix' ? routine.schedule : null;
   if (!matrix) return null;
+  const fs = (base) => scaleRem(base, fontScale);
 
   return (
     <div>
       {matrix.startTime && (
-        <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-primary)' }}>
+        <div style={{ fontSize: fs('0.88'), fontWeight: 700, marginBottom: '8px', color: 'var(--text-primary)' }}>
           {matrix.startTime}
         </div>
       )}
       <div className="table-responsive" style={{ border: '1px solid #94a3b8', borderRadius: '8px', overflow: 'hidden' }}>
-        <table className="table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0, fontSize: '0.88rem' }}>
+        <table className="table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0, fontSize: fs('0.88') }}>
           <thead>
             <tr style={{ background: '#cbd5e1', color: '#0f172a' }}>
               <th style={{ border: '1px solid #94a3b8', textAlign: 'center', fontWeight: 800, minWidth: '90px' }}>তারিখ</th>
@@ -60,7 +63,7 @@ export function MatrixRoutinePreviewTable({ routine }) {
                 <th key={d.id} style={{ border: '1px solid #94a3b8', textAlign: 'center', fontWeight: 700, minWidth: '110px' }}>
                   <div>{d.dateLabel || formatBnShortDate(d.date)}</div>
                   {(d.dayLabel || getBnDayFromIso(d.date)) && (
-                    <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>{d.dayLabel || getBnDayFromIso(d.date)}</div>
+                    <div style={{ fontSize: fs('0.78'), fontWeight: 600 }}>{d.dayLabel || getBnDayFromIso(d.date)}</div>
                   )}
                 </th>
               ))}
@@ -88,11 +91,11 @@ export function MatrixRoutinePreviewTable({ routine }) {
       {(matrix.footerNote || matrix.signatureName || matrix.signatureOrg) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginTop: '12px' }}>
           {matrix.footerNote ? (
-            <div style={{ border: '1px solid #94a3b8', padding: '8px 12px', borderRadius: '6px', fontSize: '0.83rem', maxWidth: '640px', background: '#f8fafc', color: '#1e293b' }}>
+            <div style={{ border: '1px solid #94a3b8', padding: '8px 12px', borderRadius: '6px', fontSize: fs('0.83'), maxWidth: '640px', background: '#f8fafc', color: '#1e293b' }}>
               {matrix.footerNote}
             </div>
           ) : <div />}
-          <div style={{ textAlign: 'center', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginLeft: 'auto' }}>
+          <div style={{ textAlign: 'center', fontSize: fs('0.84'), fontWeight: 700, color: '#1e293b', marginLeft: 'auto' }}>
             {matrix.signatureRole && <div>{matrix.signatureRole}</div>}
             {matrix.signatureName && <div>{matrix.signatureName}</div>}
             {matrix.signatureOrg && <div>{matrix.signatureOrg}</div>}

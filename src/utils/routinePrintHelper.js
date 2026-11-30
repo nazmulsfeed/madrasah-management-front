@@ -123,6 +123,11 @@ export function sortMatrixRowsByClassOrder(rows = []) {
   });
 }
 
+export function scaleRem(base, scale = 1) {
+  const safe = typeof scale === 'number' && scale > 0 ? scale : 1;
+  return `${(parseFloat(base) * safe).toFixed(3)}rem`;
+}
+
 export function escapeHtml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -340,9 +345,12 @@ export function openRoutinePrintWindow({
   orientation = 'portrait',
   copies = 1,
   includeHeader = true,
+  fontScale = 1,
 }) {
   const safeCopies = [1, 2, 3].includes(Number(copies)) ? Number(copies) : 1;
   const safeOrientation = orientation === 'landscape' ? 'landscape' : 'portrait';
+  const initialScale = (typeof fontScale === 'number' && fontScale >= 0.7 && fontScale <= 1.8) ? fontScale : 1;
+  const sc = (base) => `calc(${base}px * var(--rs, 1))`;
   const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : '';
 
   // Available A4 height minus @page vertical margins (portrait 297 - 10 = 287mm, landscape 210 - 10 = 200mm)
@@ -396,14 +404,16 @@ export function openRoutinePrintWindow({
       font-family: 'Noto Sans Bengali', 'SolaimanLipi', 'Kalpurush', 'Inter', Arial, sans-serif;
     }
     .a4-routine-page {
+      --rs: ${initialScale.toFixed(2)};
       width: 100%;
       display: flex;
       flex-direction: column;
+      box-sizing: border-box;
     }
     .routine-copy-slot {
       width: 100%;
       position: relative;
-      overflow: hidden;
+      overflow: ${safeCopies > 1 ? 'hidden' : 'visible'};
       page-break-inside: avoid;
       break-inside: avoid;
       ${safeCopies > 1 ? `height: ${slotHeightMm}mm; max-height: ${slotHeightMm}mm;` : ''}
@@ -438,76 +448,90 @@ export function openRoutinePrintWindow({
       color: #475569;
     }
 
-    /* Compact Header Adjustments inside multi-copy or portrait routine */
+    /* Header & Logo Scaling (scales proportionally with --rs, wraps cleanly without horizontal clipping) */
     .routine-copy-slot .official-header {
-      margin-bottom: ${safeCopies === 3 ? '3px' : safeCopies === 2 ? '5px' : '7px'} !important;
+      margin-bottom: ${sc(safeCopies === 3 ? 3 : safeCopies === 2 ? 5 : 7)} !important;
+      width: 100%;
+    }
+    .routine-copy-slot .official-header .col-left,
+    .routine-copy-slot .official-header .col-center,
+    .routine-copy-slot .official-header .col-right {
+      min-width: 0 !important;
+    }
+    .routine-copy-slot .official-header * {
+      white-space: normal !important;
+      word-break: break-word !important;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     .routine-copy-slot .header-double-divider {
-      margin-top: ${safeCopies > 1 ? '2px' : '4px'} !important;
-      margin-bottom: ${safeCopies > 1 ? '4px' : '7px'} !important;
+      margin-top: ${sc(safeCopies > 1 ? 2 : 4)} !important;
+      margin-bottom: ${sc(safeCopies > 1 ? 4 : 7)} !important;
     }
-    ${safeCopies >= 2 ? `
-      .routine-copy-slot .header-arabic-img {
-        height: ${safeCopies === 3 ? '20px' : '24px'} !important;
-      }
-      .routine-copy-slot .col-center .header-logo-center {
-        width: ${safeCopies === 3 ? '30px' : '38px'} !important;
-        height: ${safeCopies === 3 ? '30px' : '38px'} !important;
-        margin-bottom: 2px !important;
-      }
-      .routine-copy-slot .col-left .inst-title,
-      .routine-copy-slot .col-right .inst-title-en {
-        font-size: ${safeCopies === 3 ? '11.5px' : '12.5px'} !important;
-        height: auto !important;
-        line-height: 1.2 !important;
-      }
-      .routine-copy-slot .col-left .inst-sub,
-      .routine-copy-slot .col-left .inst-city,
-      .routine-copy-slot .col-right .inst-sub-en,
-      .routine-copy-slot .col-right .inst-city-en,
-      .routine-copy-slot .inst-board-line {
-        font-size: ${safeCopies === 3 ? '7.5px' : '8px'} !important;
-        height: auto !important;
-        line-height: 1.25 !important;
-      }
-      .routine-copy-slot .phone-badge-single {
-        font-size: ${safeCopies === 3 ? '7px' : '7.5px'} !important;
-        padding: 1px 5px !important;
-      }
-      .routine-copy-slot .slogan-text-line {
-        font-size: ${safeCopies === 3 ? '7px' : '7.5px'} !important;
-      }
-    ` : ''}
+    .routine-copy-slot .header-arabic-img {
+      height: ${sc(safeCopies === 3 ? 20 : safeCopies === 2 ? 24 : 30)} !important;
+      width: auto !important;
+      max-width: 100% !important;
+      object-fit: contain;
+    }
+    .routine-copy-slot .col-center .header-logo-center {
+      width: ${sc(safeCopies === 3 ? 30 : safeCopies === 2 ? 38 : 52)} !important;
+      height: ${sc(safeCopies === 3 ? 30 : safeCopies === 2 ? 38 : 52)} !important;
+      margin-bottom: ${sc(2)} !important;
+    }
+    .routine-copy-slot .col-left .inst-title,
+    .routine-copy-slot .col-right .inst-title-en {
+      font-size: ${sc(safeCopies === 3 ? 11.5 : safeCopies === 2 ? 12.5 : 15.5)} !important;
+      height: auto !important;
+      line-height: 1.2 !important;
+    }
+    .routine-copy-slot .col-left .inst-sub,
+    .routine-copy-slot .col-left .inst-city,
+    .routine-copy-slot .col-right .inst-sub-en,
+    .routine-copy-slot .col-right .inst-city-en,
+    .routine-copy-slot .inst-board-line {
+      font-size: ${sc(safeCopies === 3 ? 7.5 : safeCopies === 2 ? 8 : 10)} !important;
+      height: auto !important;
+      line-height: 1.25 !important;
+    }
+    .routine-copy-slot .phone-badge-single {
+      font-size: ${sc(safeCopies === 3 ? 7 : safeCopies === 2 ? 7.5 : 9)} !important;
+      padding: ${sc(1.5)} ${sc(6)} !important;
+    }
+    .routine-copy-slot .slogan-text-line {
+      font-size: ${sc(safeCopies === 3 ? 7 : safeCopies === 2 ? 7.5 : 9)} !important;
+    }
 
     /* Routine Content Styles */
     .routine-title {
       text-align: center;
-      font-size: ${safeCopies === 3 ? '14px' : safeCopies === 2 ? '16px' : '19px'};
+      font-size: ${sc(safeCopies === 3 ? 14 : safeCopies === 2 ? 16 : 19)};
       font-weight: 800;
-      margin: 0 0 ${safeCopies > 1 ? '3px' : '6px'} 0;
+      margin: 0 0 ${sc(safeCopies > 1 ? 3 : 6)} 0;
       color: #0f172a;
     }
     .routine-sub-time {
-      font-size: ${safeCopies === 3 ? '10.5px' : safeCopies === 2 ? '11.5px' : '13px'};
+      font-size: ${sc(safeCopies === 3 ? 10.5 : safeCopies === 2 ? 11.5 : 13)};
       font-weight: 700;
-      margin: 0 0 ${safeCopies > 1 ? '4px' : '6px'} 0;
+      margin: 0 0 ${sc(safeCopies > 1 ? 4 : 6)} 0;
       color: #1e293b;
     }
     table.routine-matrix-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      margin-bottom: ${safeCopies === 3 ? '5px' : safeCopies === 2 ? '7px' : '12px'};
+      margin-bottom: ${sc(safeCopies === 3 ? 5 : safeCopies === 2 ? 7 : 12)};
     }
     table.routine-matrix-table th,
     table.routine-matrix-table td {
       border: 1.3px solid #1f2937;
-      padding: ${safeCopies === 3 ? '3px 3px' : safeCopies === 2 ? '4px 4px' : '6px 5px'};
+      padding: ${sc(safeCopies === 3 ? 3 : safeCopies === 2 ? 4 : 6)} ${sc(safeCopies === 3 ? 3 : safeCopies === 2 ? 4 : 5)};
       text-align: center;
       vertical-align: middle;
-      font-size: ${safeCopies === 3 ? '10px' : safeCopies === 2 ? '11px' : '12.5px'};
+      font-size: ${sc(safeCopies === 3 ? 10 : safeCopies === 2 ? 11 : 12.5)};
       line-height: 1.25;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
     table.routine-matrix-table thead th {
       background-color: #b8b5b2;
@@ -524,26 +548,27 @@ export function openRoutinePrintWindow({
     table.routine-matrix-table th.class-head,
     table.routine-matrix-table td.class-col {
       font-weight: 700;
-      width: ${safeOrientation === 'portrait' ? '74px' : '95px'};
+      width: ${safeOrientation === 'portrait' ? '15%' : '12%'};
     }
     .routine-footer-wrap {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 14px;
-      margin-top: ${safeCopies > 1 ? '3px' : '6px'};
+      margin-top: ${sc(safeCopies > 1 ? 3 : 6)};
     }
     .routine-note-box {
       border: 1.2px solid #1f2937;
-      padding: ${safeCopies > 1 ? '4px 7px' : '7px 10px'};
-      font-size: ${safeCopies === 3 ? '9.5px' : safeCopies === 2 ? '10.5px' : '12px'};
+      padding: ${sc(safeCopies > 1 ? 4 : 7)} ${sc(safeCopies > 1 ? 7 : 10)};
+      font-size: ${sc(safeCopies === 3 ? 9.5 : safeCopies === 2 ? 10.5 : 12)};
       line-height: 1.35;
       max-width: 65%;
       font-weight: 600;
+      word-break: break-word;
     }
     .routine-sig-box {
       text-align: center;
-      font-size: ${safeCopies === 3 ? '10px' : safeCopies === 2 ? '11px' : '12.5px'};
+      font-size: ${sc(safeCopies === 3 ? 10 : safeCopies === 2 ? 11 : 12.5)};
       line-height: 1.35;
       font-weight: 700;
       min-width: ${safeCopies > 1 ? '165px' : '200px'};
@@ -553,6 +578,7 @@ export function openRoutinePrintWindow({
       body {
         background: #f1f5f9 !important;
         padding: 16px !important;
+        padding-top: 66px !important;
       }
       .a4-routine-page {
         width: ${safeOrientation === 'portrait' ? '210mm' : '297mm'};
@@ -563,48 +589,51 @@ export function openRoutinePrintWindow({
       }
     }
     @media print {
+      #routine-scale-toolbar { display: none !important; }
       body { padding: 0 !important; background: #ffffff !important; }
       .a4-routine-page { width: 100% !important; box-shadow: none !important; padding: 0 !important; }
     }
   </style>
 </head>
 <body>
+  <div id="routine-scale-toolbar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;box-shadow:0 2px 10px rgba(0,0,0,0.3);font-family:'Noto Sans Bengali',Arial,sans-serif;font-size:14px;">
+    <span style="font-size:13px;font-weight:600;color:#cbd5e1;">ফন্ট ও লোগো সাইজ:</span>
+    <button id="rs-dec" type="button" title="ছোট করুন (৫%)" style="width:34px;height:34px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">−</button>
+    <span id="rs-label" style="min-width:52px;text-align:center;font-size:15px;font-weight:700;">১০০%</span>
+    <button id="rs-inc" type="button" title="বড় করুন (৫%)" style="width:34px;height:34px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">+</button>
+    <button id="rs-reset" type="button" title="ডিফল্ট ১০০% এ ফিরুন" style="padding:6px 10px;border-radius:6px;border:1px solid #475569;background:transparent;color:#cbd5e1;font-size:12px;font-weight:600;cursor:pointer;">রিসেট</button>
+    <div style="width:1px;height:24px;background:#334155;margin:0 4px;"></div>
+    <button id="rs-print" type="button" style="padding:8px 18px;border-radius:8px;border:none;background:#059669;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">🖨️ প্রিন্ট করুন</button>
+    <span style="font-size:11px;color:#94a3b8;">(প্রিন্টে এই বার দেখাবে না)</span>
+  </div>
   <div class="a4-routine-page">
     ${copySlotsHtml}
   </div>
   <script>
-    function autoFitRoutineCopies() {
-      try {
-        var slots = document.querySelectorAll('.routine-copy-slot');
-        var isSingle = ${safeCopies === 1 ? 'true' : 'false'};
-        var maxSingleH = ${(pageHeightMm * 3.7795).toFixed(0)};
-        slots.forEach(function(slot) {
-          var inner = slot.querySelector('.routine-copy-inner');
-          if (!inner) return;
-          var availW = slot.clientWidth;
-          var availH = isSingle ? maxSingleH : slot.clientHeight;
-          var contentW = inner.scrollWidth;
-          var contentH = inner.scrollHeight;
-          var scaleW = contentW > availW ? (availW / contentW) : 1;
-          var scaleH = (availH > 0 && contentH > availH) ? (availH / contentH) : 1;
-          var scale = Math.min(1, scaleW, scaleH);
-          if (scale < 0.995) {
-            inner.style.transform = 'scale(' + scale.toFixed(4) + ')';
-            inner.style.transformOrigin = 'top left';
-            inner.style.width = (100 / scale).toFixed(2) + '%';
-          }
-        });
-      } catch (e) {
-        console.warn('AutoFit error:', e);
+    (function () {
+      var MIN = 0.70, MAX = 1.80, STEP = 0.05;
+      var scale = ${initialScale.toFixed(2)};
+      var bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      function toBn(n) { return String(n).replace(/[0-9]/g, function(d) { return bn[+d]; }); }
+      function update(next) {
+        scale = Math.min(MAX, Math.max(MIN, Math.round(next * 100) / 100));
+        var page = document.querySelector('.a4-routine-page');
+        if (page) page.style.setProperty('--rs', scale.toFixed(2));
+        var lbl = document.getElementById('rs-label');
+        if (lbl) lbl.textContent = toBn(Math.round(scale * 100)) + '%';
+        var dec = document.getElementById('rs-dec');
+        var inc = document.getElementById('rs-inc');
+        if (dec) dec.disabled = scale <= MIN + 0.001;
+        if (inc) inc.disabled = scale >= MAX - 0.001;
       }
-    }
-    window.addEventListener('DOMContentLoaded', function() {
-      autoFitRoutineCopies();
-      setTimeout(function() {
-        autoFitRoutineCopies();
-        window.print();
-      }, 300);
-    });
+      window.addEventListener('DOMContentLoaded', function() {
+        update(scale);
+        document.getElementById('rs-dec').addEventListener('click', function() { update(scale - STEP); });
+        document.getElementById('rs-inc').addEventListener('click', function() { update(scale + STEP); });
+        document.getElementById('rs-reset').addEventListener('click', function() { update(1.00); });
+        document.getElementById('rs-print').addEventListener('click', function() { window.print(); });
+      });
+    })();
   </script>
 </body>
 </html>`;

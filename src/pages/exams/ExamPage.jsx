@@ -1911,6 +1911,7 @@ export default function ExamPage({ initialViewMode }) {
       orientation: printOptions.orientation || 'portrait',
       copies: printOptions.copies || 1,
       includeHeader: printOptions.includeHeader !== false,
+      fontScale: printOptions.fontScale || 1,
     });
   };
 

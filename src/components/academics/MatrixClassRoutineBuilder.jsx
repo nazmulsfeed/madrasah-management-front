@@ -5,6 +5,7 @@ import RoutinePrintModal from '../common/RoutinePrintModal';
 import {
   buildClassRoutineBodyHtml,
   openRoutinePrintWindow,
+  scaleRem,
   sortClassesByHierarchy,
   sortMatrixRowsByClassOrder,
 } from '../../utils/routinePrintHelper';
@@ -18,11 +19,13 @@ export function printMatrixClassRoutine(matrix, defaultOrgName = 'আন্-ন�
     orientation: printOptions.orientation || 'portrait',
     copies: printOptions.copies || 1,
     includeHeader: printOptions.includeHeader !== false,
+    fontScale: printOptions.fontScale || 1,
   });
 }
 
-export function MatrixClassRoutinePreviewTable({ matrix }) {
+export function MatrixClassRoutinePreviewTable({ matrix, fontScale = 1 }) {
   if (!matrix || !Array.isArray(matrix.columns) || !Array.isArray(matrix.rows)) return null;
+  const fs = (base) => scaleRem(base, fontScale);
 
   return (
     <div>
@@ -32,7 +35,7 @@ export function MatrixClassRoutinePreviewTable({ matrix }) {
         </div>
       )}
       <div className="table-responsive" style={{ border: '1px solid #94a3b8', borderRadius: '8px', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', margin: 0, fontSize: '0.88rem' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', margin: 0, fontSize: fs('0.88') }}>
           <thead>
             <tr style={{ background: '#cbd5e1', color: '#0f172a' }}>
               <th style={{ border: '1px solid #94a3b8', padding: '10px 8px', textAlign: 'center', fontWeight: 800, minWidth: '95px' }}>
@@ -42,7 +45,7 @@ export function MatrixClassRoutinePreviewTable({ matrix }) {
                 <th key={col.id} style={{ border: '1px solid #94a3b8', padding: '8px', textAlign: 'center', fontWeight: 700, minWidth: '115px' }}>
                   <div>{col.label}</div>
                   {col.subLabel && (
-                    <div style={{ fontSize: '0.78rem', fontWeight: 600, marginTop: '2px' }}>{col.subLabel}</div>
+                    <div style={{ fontSize: fs('0.78'), fontWeight: 600, marginTop: '2px' }}>{col.subLabel}</div>
                   )}
                 </th>
               ))}
@@ -70,11 +73,11 @@ export function MatrixClassRoutinePreviewTable({ matrix }) {
       {(matrix.footerNote || matrix.signatureName || matrix.signatureOrg) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginTop: '12px' }}>
           {matrix.footerNote ? (
-            <div style={{ border: '1px solid #94a3b8', padding: '8px 12px', borderRadius: '6px', fontSize: '0.83rem', maxWidth: '640px', background: '#f8fafc', color: '#1e293b' }}>
+            <div style={{ border: '1px solid #94a3b8', padding: '8px 12px', borderRadius: '6px', fontSize: fs('0.83'), maxWidth: '640px', background: '#f8fafc', color: '#1e293b' }}>
               {matrix.footerNote}
             </div>
           ) : <div />}
-          <div style={{ textAlign: 'center', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b', marginLeft: 'auto' }}>
+          <div style={{ textAlign: 'center', fontSize: fs('0.84'), fontWeight: 700, color: '#1e293b', marginLeft: 'auto' }}>
             {matrix.signatureRole && <div>{matrix.signatureRole}</div>}
             {matrix.signatureName && <div>{matrix.signatureName}</div>}
             {matrix.signatureOrg && <div>{matrix.signatureOrg}</div>}
