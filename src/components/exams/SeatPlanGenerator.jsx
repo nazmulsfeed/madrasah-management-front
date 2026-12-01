@@ -33,6 +33,100 @@ const logoFallbackSvg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2
 
 export default function SeatPlanGenerator({ selectedExam = null, classes = [], user = null }) {
   const madrasahInfo = useMemo(() => getMadrasahInfo(user), [user]);
+  const printContainerRef = useRef(null);
+  const styleRef = useRef(null);
+
+  const handlePrintSeatPlan = () => {
+    const containerEl = printContainerRef.current;
+    const styleEl = styleRef.current;
+    if (!containerEl || !styleEl) {
+      window.print();
+      return;
+    }
+
+    const oldFrame = document.getElementById('seat-plan-print-iframe');
+    if (oldFrame) oldFrame.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'seat-plan-print-iframe';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const origin = window.location.origin;
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <base href="${origin}/" />
+  <title>Seat Plan Print</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0mm;
+    }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      font-family: 'Noto Sans Bengali', sans-serif !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    ${styleEl.textContent}
+    .seat-plan-print-container {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 0 !important;
+    }
+    .seat-plan-a4-sheet {
+      width: 210mm !important;
+      height: 295mm !important;
+      min-height: unset !important;
+      padding: 5mm !important;
+      box-sizing: border-box !important;
+      box-shadow: none !important;
+      border: none !important;
+      margin: 0 !important;
+      page-break-after: always !important;
+      break-after: page !important;
+    }
+    .seat-plan-a4-sheet:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="seat-plan-print-container ${selectedTheme}">${containerEl.innerHTML}</div>
+</body>
+</html>`);
+    doc.close();
+
+    let printed = false;
+    const triggerPrint = () => {
+      if (printed) return;
+      printed = true;
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } catch (err) {
+        console.error('Seat plan iframe print error:', err);
+        window.print();
+      }
+    };
+
+    iframe.onload = () => setTimeout(triggerPrint, 300);
+    setTimeout(triggerPrint, 800);
+  };
 
   const safeClasses = useMemo(() => {
     if (Array.isArray(classes)) return classes;
@@ -386,7 +480,7 @@ export default function SeatPlanGenerator({ selectedExam = null, classes = [], u
               type="button" 
               className="btn btn-primary"
               style={{ background: '#059669', borderColor: '#059669', fontSize: '0.8rem', fontWeight: 700, padding: '7px 16px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => window.print()}
+              onClick={handlePrintSeatPlan}
             >
               <Printer size={15} />
               <span>প্রিন্ট করুন (Print A4)</span>
@@ -748,7 +842,7 @@ export default function SeatPlanGenerator({ selectedExam = null, classes = [], u
           <p className="text-slate-500 text-sm">কোনো শিক্ষার্থী পাওয়া যায়নি বা নির্বাচিত হয়নি। দয়া করে শ্রেণি/শাখা নির্বাচন করুন।</p>
         </div>
       ) : (
-        <div className={`seat-plan-print-container ${selectedTheme}`}>
+        <div ref={printContainerRef} className={`seat-plan-print-container ${selectedTheme}`}>
           {(Array.isArray(printPages) ? printPages : []).map((pageStudents, pageIndex) => (
             <div 
               key={`page-${pageIndex}`} 
@@ -967,7 +1061,7 @@ export default function SeatPlanGenerator({ selectedExam = null, classes = [], u
       {/* ==============================================================
           4. SCOPED CSS STYLES FOR SCREEN & EXACT PRINT A4 FIT
           ============================================================== */}
-      <style>{`
+      <style ref={styleRef}>{`
         /* --- Screen Styles --- */
         .seat-plan-workspace {
           --sp-font-scale: ${cardFontScale / 100};
@@ -1355,7 +1449,7 @@ export default function SeatPlanGenerator({ selectedExam = null, classes = [], u
         @media print {
           @page {
             size: A4 portrait;
-            margin: 5mm;
+            margin: 0;
           }
 
           body {

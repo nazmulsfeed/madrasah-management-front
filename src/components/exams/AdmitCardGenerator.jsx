@@ -596,7 +596,7 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
     }
     @page {
       size: A4 ${orient};
-      margin: 3mm;
+      margin: 0mm;
     }
     html, body {
       margin: 0 !important;
@@ -614,8 +614,9 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
     }
     .a4-page-sheet {
       width: 100% !important;
-      height: ${orient === 'landscape' ? '203mm' : '290mm'} !important;
-      padding: 1.5mm !important;
+      height: ${orient === 'landscape' ? '208mm' : '295mm'} !important;
+      padding: 4.5mm !important;
+      box-sizing: border-box !important;
       min-height: unset !important;
       box-shadow: none !important;
       border: none !important;
@@ -3466,15 +3467,15 @@ export default function AdmitCardGenerator({ exams = [], classes = [] }) {
            ============================================================== */
         @page {
           size: A4 ${(printMode === 'backside_only' || pageOrientation === 'landscape') ? 'landscape' : 'portrait'};
-          margin: 3mm;
+          margin: 0mm;
         }
         @page admit-landscape {
           size: A4 landscape;
-          margin: 3mm;
+          margin: 0mm;
         }
         @page admit-portrait {
           size: A4 portrait;
-          margin: 3mm;
+          margin: 0mm;
         }
 
         @media print {
