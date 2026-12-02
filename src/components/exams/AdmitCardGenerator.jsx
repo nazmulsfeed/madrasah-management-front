@@ -163,36 +163,6 @@ const getAdmitCardDisplayFields = ({
   };
 };
 
-const BN_TO_EN_CHAR = {
-  'অ': 'o', 'আ': 'a', 'ই': 'i', 'ঈ': 'ee', 'উ': 'u', 'ঊ': 'oo', 'ঋ': 'ri',
-  'এ': 'e', 'ঐ': 'oi', 'ও': 'o', 'ঔ': 'ou',
-  'া': 'a', 'ি': 'i', 'ী': 'i', 'ু': 'u', 'ূ': 'u', 'ৃ': 'ri', 'ে': 'e', 'ৈ': 'oi', 'ো': 'o', 'ৌ': 'ou',
-  'ক': 'k', 'খ': 'kh', 'গ': 'g', 'ঘ': 'gh', 'ঙ': 'ng',
-  'চ': 'ch', 'ছ': 'chh', 'জ': 'j', 'ঝ': 'jh', 'ঞ': 'n',
-  'ট': 't', 'ঠ': 'th', 'ড': 'd', 'ঢ': 'dh', 'ণ': 'n',
-  'ত': 't', 'থ': 'th', 'দ': 'd', 'ধ': 'dh', 'ন': 'n',
-  'প': 'p', 'ফ': 'f', 'ব': 'b', 'ভ': 'bh', 'ম': 'm',
-  'য': 'j', 'র': 'r', 'ল': 'l', 'শ': 'sh', 'ষ': 'sh', 'স': 's', 'হ': 'h',
-  'ড়': 'r', 'ঢ়': 'rh', 'য়': 'y', 'ৎ': 't', 'ং': 'ng', 'ঃ': 'h', 'ঁ': '',
-  '্': '',
-};
-
-const transliterateBnToEn = (text) => {
-  const str = String(text || '')
-    .normalize('NFC')
-    .replace(/য়/g, 'য়')
-    .replace(/ড়/g, 'ড়')
-    .replace(/ঢ়/g, 'ঢ়')
-    .replace(/মোঃ|মো:|মুহাম্মদ|মোহাম্মদ/g, 'MD.')
-    .replace(/ক্ষ/g, 'kh');
-  let out = '';
-  for (let i = 0; i < str.length; i += 1) {
-    const ch = str[i];
-    out += BN_TO_EN_CHAR[ch] !== undefined ? BN_TO_EN_CHAR[ch] : ch;
-  }
-  return toEnDigits(out).replace(/\s+/g, ' ').trim();
-};
-
 const getStudentDisplayName = (student, fallback = '—', langMode = 'en') => {
   if (!student) return fallback;
   const userFull = `${student.user?.firstName || ''} ${student.user?.lastName || ''}`.trim();
@@ -210,8 +180,12 @@ const getStudentDisplayName = (student, fallback = '—', langMode = 'en') => {
       fallback
     );
   }
-  const candidate = getSafeStr(
-    student.englishName ||
+  const userEnFull = `${student.user?.firstNameEn || ''} ${student.user?.lastNameEn || ''}`.trim();
+  const directEnFull = `${student.firstNameEn || ''} ${student.lastNameEn || ''}`.trim();
+  return getSafeStr(
+    userEnFull ||
+      directEnFull ||
+      student.englishName ||
       student.user?.englishName ||
       student.user?.fullName ||
       userFull ||
@@ -222,7 +196,6 @@ const getStudentDisplayName = (student, fallback = '—', langMode = 'en') => {
       student.banglaName,
     fallback
   );
-  return /[\u0980-\u09FF]/.test(candidate) ? transliterateBnToEn(candidate) : candidate;
 };
 
 export default function AdmitCardGenerator({ exams = [], classes = [] }) {
