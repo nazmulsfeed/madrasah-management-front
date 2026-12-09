@@ -130,94 +130,110 @@ function NasihotAudioPlayer({ item }) {
     <div
       style={{
         marginTop: '12px',
-        padding: '12px 14px',
-        borderRadius: '14px',
-        background: 'rgba(13, 148, 136, 0.08)',
-        border: '1px solid rgba(13, 148, 136, 0.25)',
+        padding: '8px 12px',
+        borderRadius: '10px',
+        background: 'rgba(13, 148, 136, 0.05)',
+        border: '1px solid rgba(13, 148, 136, 0.16)',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
-        <button
-          type="button"
-          onClick={handleTogglePlay}
-          disabled={loadingAudio}
-          title={playing ? 'বিরতি দিন' : 'বাংলায় শুনুন'}
-          style={{
-            width: '54px',
-            height: '54px',
-            borderRadius: '50%',
-            border: 'none',
-            background: '#0d9488',
-            color: '#ffffff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            boxShadow: '0 6px 16px rgba(13, 148, 136, 0.35)',
-          }}
-        >
-          {loadingAudio ? (
-            <Volume2 size={22} className="animate-pulse" />
-          ) : playing ? (
-            <Pause size={24} fill="#ffffff" />
-          ) : (
-            <Play size={24} fill="#ffffff" style={{ marginLeft: '2px' }} />
-          )}
-        </button>
-      </div>
+      {/* Compact Play/Pause Button */}
+      <button
+        type="button"
+        onClick={handleTogglePlay}
+        disabled={loadingAudio}
+        title={playing ? 'বিরতি দিন' : 'বাংলায় শুনুন'}
+        style={{
+          width: '34px',
+          height: '34px',
+          flexShrink: 0,
+          borderRadius: '50%',
+          border: 'none',
+          background: '#0d9488',
+          color: '#ffffff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: '0 2px 8px rgba(13, 148, 136, 0.25)',
+        }}
+      >
+        {loadingAudio ? (
+          <Volume2 size={16} className="animate-pulse" />
+        ) : playing ? (
+          <Pause size={16} fill="#ffffff" />
+        ) : (
+          <Play size={16} fill="#ffffff" style={{ marginLeft: '2px' }} />
+        )}
+      </button>
 
       {/* Progress Bar & Timestamps */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
-        <span>{usingSpeechFallback ? 'বাংলা ভয়েস চালু...' : formatAudioTime(currentTime)}</span>
-        <span>{duration > 0 ? formatAudioTime(duration) : (item.hasAudio ? 'অডিও' : 'বাংলা অডিও')}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '0.7rem',
+            fontWeight: 600,
+            color: 'var(--text-muted, #64748b)',
+            marginBottom: '3px',
+          }}
+        >
+          <span>{usingSpeechFallback ? 'বাংলা ভয়েস চালু...' : formatAudioTime(currentTime)}</span>
+          <span>{duration > 0 ? formatAudioTime(duration) : (item.hasAudio ? 'অডিও' : 'বাংলা অডিও')}</span>
+        </div>
+
+        <input
+          type="range"
+          min={0}
+          max={duration || 100}
+          value={duration ? currentTime : 0}
+          disabled={!duration || usingSpeechFallback}
+          onChange={(e) => {
+            const val = Number(e.target.value);
+            if (audioRef.current) {
+              audioRef.current.currentTime = val;
+              setCurrentTime(val);
+            }
+          }}
+          style={{
+            width: '100%',
+            accentColor: '#0d9488',
+            height: '4px',
+            display: 'block',
+            cursor: duration ? 'pointer' : 'default',
+            background: `linear-gradient(to right, #0d9488 ${progressPct}%, rgba(148,163,184,0.3) ${progressPct}%)`,
+          }}
+        />
       </div>
 
-      <input
-        type="range"
-        min={0}
-        max={duration || 100}
-        value={duration ? currentTime : 0}
-        disabled={!duration || usingSpeechFallback}
-        onChange={(e) => {
-          const val = Number(e.target.value);
-          if (audioRef.current) {
-            audioRef.current.currentTime = val;
-            setCurrentTime(val);
-          }
-        }}
-        style={{
-          width: '100%',
-          accentColor: '#0d9488',
-          height: '5px',
-          cursor: duration ? 'pointer' : 'default',
-          background: `linear-gradient(to right, #0d9488 ${progressPct}%, rgba(148,163,184,0.3) ${progressPct}%)`,
-        }}
-      />
-
-      {/* Skip & Speed Controls */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '18px', marginTop: '10px' }}>
+      {/* Compact Skip & Speed Controls */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
         <button
           type="button"
           className="btn btn-ghost btn-sm"
           onClick={() => seekBy(-10)}
           disabled={!audioRef.current || usingSpeechFallback}
           title="১০ সেকেন্ড পেছনে"
-          style={{ padding: '4px 8px' }}
+          style={{ padding: '4px', minWidth: 'unset', color: 'var(--text-muted, #64748b)' }}
         >
-          <RotateCcw size={16} />
+          <RotateCcw size={14} />
         </button>
 
         <button
           type="button"
           onClick={cycleSpeed}
+          title="গতি পরিবর্তন করুন"
           style={{
-            padding: '2px 10px',
+            padding: '2px 7px',
             borderRadius: '999px',
-            border: '1px solid rgba(13, 148, 136, 0.4)',
+            border: '1px solid rgba(13, 148, 136, 0.3)',
             background: 'transparent',
             color: '#0d9488',
             fontWeight: 700,
-            fontSize: '0.76rem',
+            fontSize: '0.7rem',
             cursor: 'pointer',
           }}
         >
@@ -230,9 +246,9 @@ function NasihotAudioPlayer({ item }) {
           onClick={() => seekBy(10)}
           disabled={!audioRef.current || usingSpeechFallback}
           title="১০ সেকেন্ড সামনে"
-          style={{ padding: '4px 8px' }}
+          style={{ padding: '4px', minWidth: 'unset', color: 'var(--text-muted, #64748b)' }}
         >
-          <RotateCw size={16} />
+          <RotateCw size={14} />
         </button>
       </div>
     </div>
@@ -401,7 +417,7 @@ export default function GlobalPopupModal() {
             const isNasihot = item.type === 'nasihot';
             const isExpanded = Boolean(expandedIds[item.id]);
             const contentText = item.content || '';
-            const needsExpand = contentText.length > 220;
+            const needsExpand = contentText.length > 320;
 
             return (
               <div
@@ -450,21 +466,55 @@ export default function GlobalPopupModal() {
                 </div>
 
                 {/* Title & Author */}
-                <div style={{ textAlign: isNasihot ? 'center' : 'left', marginBottom: '8px' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, lineHeight: 1.4 }}>
+                <div style={{ textAlign: isNasihot ? 'center' : 'left', marginBottom: '12px' }}>
+                  <h3
+                    style={{
+                      margin: 0,
+                      fontSize: '1.5rem',
+                      fontWeight: 900,
+                      lineHeight: 1.35,
+                      color: isAutoDue ? '#b91c1c' : isNasihot ? '#0f766e' : 'var(--text-primary)',
+                    }}
+                  >
                     {item.title}
                   </h3>
                   {item.author && (
-                    <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#0d9488', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#0d9488', marginTop: '4px' }}>
                       {item.author}
                     </div>
                   )}
                 </div>
 
-                {/* Content */}
-                <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.65, color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>
-                  {needsExpand && !isExpanded ? `${contentText.slice(0, 220)}...` : contentText}
-                </p>
+                {/* Highlighted Reading Content Box */}
+                <div
+                  style={{
+                    background: isAutoDue
+                      ? 'rgba(220, 38, 38, 0.05)'
+                      : isNasihot
+                        ? 'rgba(13, 148, 136, 0.05)'
+                        : 'rgba(37, 99, 235, 0.05)',
+                    border: `1.5px solid ${isAutoDue ? 'rgba(220, 38, 38, 0.32)' : isNasihot ? 'rgba(13, 148, 136, 0.35)' : 'rgba(37, 99, 235, 0.3)'}`,
+                    borderLeft: `4px solid ${isAutoDue ? '#dc2626' : isNasihot ? '#0d9488' : '#2563eb'}`,
+                    borderRadius: '12px',
+                    padding: '18px 20px',
+                    boxShadow: isAutoDue
+                      ? '0 4px 14px rgba(220, 38, 38, 0.08)'
+                      : '0 4px 14px rgba(13, 148, 136, 0.08)',
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: '1.22rem',
+                      lineHeight: 1.7,
+                      fontWeight: 600,
+                      color: 'var(--text-primary)',
+                      whiteSpace: 'pre-line',
+                    }}
+                  >
+                    {needsExpand && !isExpanded ? `${contentText.slice(0, 320)}...` : contentText}
+                  </p>
+                </div>
 
                 {needsExpand && (
                   <button
