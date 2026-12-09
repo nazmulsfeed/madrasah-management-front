@@ -866,15 +866,15 @@ export default function TransferCertificatePage() {
                       <span className="tc-fv" data-field="cClass" contentEditable suppressContentEditableWarning>
                         {certFields.className}
                       </span>{' '}
-                      শ্রেণীতে অধ্যয়ন করিত এবং বিগত বার্ষিক পরীক্ষায়{' '}
+                      শ্রেণিতে অধ্যয়ন করিত এবং বিগত বার্ষিক পরীক্ষায়{' '}
                       <span className="tc-fv" data-field="cExam" contentEditable suppressContentEditableWarning>
                         {certFields.examClass}
                       </span>{' '}
-                      শ্রেণী হইতে{' '}
+                      শ্রেণি হইতে{' '}
                       <span className="tc-fv" data-field="cPromo" contentEditable suppressContentEditableWarning>
                         {certFields.promotedClass}
                       </span>{' '}
-                      শ্রেণীতে{' '}
+                      শ্রেণিতে{' '}
                       <span
                         className="tc-fv-toggle"
                         title="পরিবর্তন করতে ক্লিক করুন"

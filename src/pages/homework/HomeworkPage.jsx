@@ -1702,7 +1702,7 @@ export default function HomeworkPage() {
 
               <div className="grid grid-2" style={{ gap: '16px' }}>
                 <div className="form-group">
-                  <label className="form-label">শ্রেণী *</label>
+                  <label className="form-label">শ্রেণি *</label>
                   <select name="classLevel" className="form-input form-select" required value={formData.classLevel} onChange={handleChange}>
                     <option value="">শ্রেণি নির্বাচন করুন</option>
                     {classes.map(c => (

@@ -66,7 +66,7 @@ export default function FeesPage() {
     'প্রধান শিক্ষক, নূরানী বিভাগ',
     'প্রধান শিক্ষক, বালক শাখা',
     'প্রধান শিক্ষিকা, বালিকা শাখা',
-    'শ্রেণী শিক্ষকের স্বাক্ষর'
+    'শ্রেণি শিক্ষকের স্বাক্ষর'
   ];
 
   const [selectedReceiptRoles, setSelectedReceiptRoles] = useState(() => {

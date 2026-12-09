@@ -781,7 +781,7 @@ export default function TestimonialPage() {
                       <span className="tc-fv" data-field="cClass" contentEditable suppressContentEditableWarning>
                         {certFields.className}
                       </span>{' '}
-                      শ্রেণীর একজন নিয়মিত{' '}
+                      শ্রেণির একজন নিয়মিত{' '}
                       <span className="tc-fv sm" data-field="cGender" contentEditable suppressContentEditableWarning>
                         {certFields.genderLabel}
                       </span>

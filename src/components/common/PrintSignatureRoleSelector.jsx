@@ -8,7 +8,7 @@ export const PRESET_SIGNATURE_ROLES = [
   'প্রধান শিক্ষক, নূরানী বিভাগ',
   'প্রধান শিক্ষক, বালক শাখা',
   'প্রধান শিক্ষিকা, বালিকা শাখা',
-  'শ্রেণী শিক্ষক'
+  'শ্রেণি শিক্ষক'
 ];
 
 export const DEFAULT_SIGNATURE_ROLES = [

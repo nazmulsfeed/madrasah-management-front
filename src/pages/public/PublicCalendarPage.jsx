@@ -18,7 +18,7 @@ export default function PublicCalendarPage() {
   const [loading, setLoading] = useState(true);
   const [calendarEvents, setCalendarEvents] = useState([]);
   const [orientation, setOrientation] = useState('portrait');
-  const [selectedRoles, setSelectedRoles] = useState(['প্রতিষ্ঠান প্রধান', 'শ্রেণী শিক্ষক']);
+  const [selectedRoles, setSelectedRoles] = useState(['প্রতিষ্ঠান প্রধান', 'শ্রেণি শিক্ষক']);
 
   useEffect(() => {
     fetchCalendarData();

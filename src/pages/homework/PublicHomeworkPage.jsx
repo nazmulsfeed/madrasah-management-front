@@ -686,7 +686,7 @@ export default function PublicHomeworkPage() {
               }}
               style={{ background: 'var(--bg-input)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', padding: '8px 16px', borderRadius: '8px', outline: 'none', cursor: 'pointer', fontSize: '0.875rem' }}
             >
-              <option value="">সকল শ্রেণী</option>
+              <option value="">সকল শ্রেণি</option>
               {classes.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
 
