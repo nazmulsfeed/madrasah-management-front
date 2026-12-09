@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Plus, FileText, CheckCircle, AlertCircle, ArrowLeft, Save, Search, ChevronDown, Check, Edit, Trash2, Printer, Trophy, Award, RefreshCw, GraduationCap, User, BookOpen, CheckSquare, Square, X, Calendar, Clock, MapPin, LayoutGrid } from 'lucide-react';
 import SeatPlanGenerator from '../../components/exams/SeatPlanGenerator';
 import AdmitCardGenerator from '../../components/exams/AdmitCardGenerator';
@@ -61,6 +61,9 @@ function formatRank(rankNum, isTie = false) {
 export default function ExamPage({ initialViewMode }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlView = searchParams.get('view') || '';
+  const urlExamId = searchParams.get('examId') || '';
   const { user } = useAuthStore();
   const { madrasahName, branchName } = getMadrasahInfo(user);
   const [exams, setExams] = useState([]);
@@ -70,9 +73,9 @@ export default function ExamPage({ initialViewMode }) {
   const [selectedSignatureRoles, setSelectedSignatureRoles] = useState(() => {
     try {
       const saved = localStorage.getItem('annur_footer_roles__exams');
-      return saved ? JSON.parse(saved) : ['শ্রেণী শিক্ষক', 'প্রতিষ্ঠান প্রধান', 'পরিচালক'];
+      return saved ? JSON.parse(saved) : ['শ্রেণি শিক্ষক', 'প্রতিষ্ঠান প্রধান', 'পরিচালক'];
     } catch {
-      return ['শ্রেণী শিক্ষক', 'প্রতিষ্ঠান প্রধান', 'পরিচালক'];
+      return ['শ্রেণি শিক্ষক', 'প্রতিষ্ঠান প্রধান', 'পরিচালক'];
     }
   });
 
@@ -106,9 +109,11 @@ export default function ExamPage({ initialViewMode }) {
   const [studentResults, setStudentResults] = useState([]); // Array of marks for student/guardian
 
   // Merit List & Ranking State
-  const isRoutineInitial = initialViewMode === 'routine' || location?.pathname === '/exam-routine';
-  const isAdmitCardInitial = initialViewMode === 'admit_card' || location?.pathname === '/admit-card';
-  const [examViewMode, setExamViewMode] = useState(isRoutineInitial ? 'routine' : isAdmitCardInitial ? 'admit_card' : 'marks'); // 'marks' | 'student_result' | 'subject_result' | 'merit' | 'admit_card'
+  const isRoutineInitial = initialViewMode === 'routine' || location?.pathname === '/exam-routine' || (!urlExamId && urlView === 'routine');
+  const isAdmitCardInitial = initialViewMode === 'admit_card' || location?.pathname === '/admit-card' || (!urlExamId && urlView === 'admit_card');
+  const [examViewMode, setExamViewMode] = useState(
+    isRoutineInitial ? 'routine' : isAdmitCardInitial ? 'admit_card' : (urlView || 'marks')
+  ); // 'marks' | 'student_result' | 'subject_result' | 'merit' | 'admit_card'
   const [meritLoading, setMeritLoading] = useState(false);
   const [meritSection, setMeritSection] = useState('all');
   const [meritList, setMeritList] = useState([]);
@@ -292,6 +297,69 @@ export default function ExamPage({ initialViewMode }) {
       loadStudentRoutine();
     }
   }, []);
+
+  // Sync URL query params (?view=...&examId=...) with ExamPage state so browser/topbar Back navigates 1 step back
+  useEffect(() => {
+    if (location.pathname === '/exam-routine') {
+      setExamViewMode('routine');
+      return;
+    }
+    if (location.pathname === '/admit-card') {
+      setExamViewMode('admit_card');
+      return;
+    }
+    if (location.pathname !== '/exams') return;
+
+    if (urlExamId) {
+      const targetExam = exams.find(e => String(e._id) === String(urlExamId));
+      if (targetExam && String(selectedExam?._id) !== String(targetExam._id)) {
+        handleMarkEntryStart(targetExam);
+      }
+      const nextMode = urlView || 'marks';
+      if (examViewMode !== nextMode) {
+        setExamViewMode(nextMode);
+      }
+    } else {
+      if (selectedExam) {
+        setSelectedExam(null);
+      }
+      const nextMode = urlView || 'marks';
+      if (examViewMode !== nextMode) {
+        setExamViewMode(nextMode);
+      }
+    }
+  }, [location.pathname, urlView, urlExamId, exams]);
+
+  const navigateToSubView = (viewName) => {
+    setExamViewMode(viewName);
+    if (location.pathname === '/exams') {
+      setSearchParams({ view: viewName });
+    }
+  };
+
+  const navigateToExam = (exam, viewName = 'marks') => {
+    setExamViewMode(viewName);
+    handleMarkEntryStart(exam);
+    if (viewName === 'merit') {
+      loadMeritListData('all', exam);
+    }
+    if (location.pathname === '/exams') {
+      setSearchParams({ examId: exam._id, view: viewName });
+    }
+  };
+
+  const handleInPageBack = () => {
+    if (location.pathname === '/exams' && (urlView || urlExamId)) {
+      if (location.key && location.key !== 'default') {
+        navigate(-1);
+      } else {
+        setSearchParams({});
+      }
+    } else {
+      setExamViewMode('marks');
+      setSelectedExam(null);
+    }
+  };
 
   useEffect(() => {
     if (examViewMode === 'student_result' && selectedExam && classStudentsList.length === 0) {
@@ -2480,10 +2548,7 @@ export default function ExamPage({ initialViewMode }) {
               <button 
                 type="button" 
                 className="btn btn-secondary btn-icon" 
-                onClick={() => {
-                  setExamViewMode('marks');
-                  setSelectedExam(null);
-                }}
+                onClick={handleInPageBack}
                 title="ফিরে যান"
               >
                 <ArrowLeft size={18} />
@@ -2958,7 +3023,7 @@ export default function ExamPage({ initialViewMode }) {
 
           <div className="page-header no-print">
             <div className="flex gap-16" style={{ alignItems: 'center' }}>
-              <button className="btn btn-secondary btn-icon" onClick={() => setSelectedExam(null)}>
+              <button className="btn btn-secondary btn-icon" onClick={handleInPageBack}>
                 <ArrowLeft size={18} />
               </button>
               <div>
@@ -4006,7 +4071,7 @@ export default function ExamPage({ initialViewMode }) {
         <div className="animate-fade-in">
           <div className="page-header no-print">
             <div className="flex gap-16" style={{ alignItems: 'center' }}>
-              <button className="btn btn-secondary btn-icon" onClick={() => setExamViewMode('marks')}>
+              <button className="btn btn-secondary btn-icon" onClick={handleInPageBack}>
                 <ArrowLeft size={18} />
               </button>
               <div>
@@ -4229,7 +4294,7 @@ export default function ExamPage({ initialViewMode }) {
         <div className="animate-fade-in">
           <div className="page-header no-print">
             <div className="flex gap-16" style={{ alignItems: 'center' }}>
-              <button className="btn btn-secondary btn-icon" onClick={() => setExamViewMode('marks')}>
+              <button className="btn btn-secondary btn-icon" onClick={handleInPageBack}>
                 <ArrowLeft size={18} />
               </button>
               <div>
@@ -4247,7 +4312,7 @@ export default function ExamPage({ initialViewMode }) {
         <div className="animate-fade-in">
           <div className="page-header no-print">
             <div className="flex gap-16" style={{ alignItems: 'center' }}>
-              <button className="btn btn-secondary btn-icon" onClick={() => setExamViewMode('marks')}>
+              <button className="btn btn-secondary btn-icon" onClick={handleInPageBack}>
                 <ArrowLeft size={18} />
               </button>
               <div>
@@ -4267,7 +4332,7 @@ export default function ExamPage({ initialViewMode }) {
         <div className="animate-fade-in">
           <div className="page-header no-print">
             <div className="flex gap-16" style={{ alignItems: 'center' }}>
-              <button className="btn btn-secondary btn-icon" onClick={() => setExamViewMode('marks')}>
+              <button className="btn btn-secondary btn-icon" onClick={handleInPageBack}>
                 <ArrowLeft size={18} />
               </button>
               <div>
@@ -4301,7 +4366,7 @@ export default function ExamPage({ initialViewMode }) {
                 className="btn btn-secondary"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', fontSize: '0.82rem', whiteSpace: 'nowrap', borderColor: '#2563eb', color: '#1d4ed8', background: 'rgba(37, 99, 235, 0.08)' }}
                 onClick={() => {
-                  setExamViewMode('routine');
+                  navigateToSubView('routine');
                   if (isStudentOrGuardian) {
                     loadStudentRoutine();
                   } else {
@@ -4317,7 +4382,7 @@ export default function ExamPage({ initialViewMode }) {
                   type="button"
                   className="btn btn-secondary"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', fontSize: '0.82rem', whiteSpace: 'nowrap', borderColor: '#059669', color: '#047857', background: 'rgba(5, 150, 105, 0.08)' }}
-                  onClick={() => setExamViewMode('seat_plan')}
+                  onClick={() => navigateToSubView('seat_plan')}
                 >
                   <LayoutGrid size={15} style={{ color: '#059669' }} />
                   <span>সিট প্ল্যান</span>
@@ -4328,7 +4393,7 @@ export default function ExamPage({ initialViewMode }) {
                   type="button"
                   className="btn btn-secondary"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', fontSize: '0.82rem', whiteSpace: 'nowrap', borderColor: '#10b981', color: '#065f46', background: 'rgba(16, 185, 129, 0.12)', fontWeight: 700 }}
-                  onClick={() => setExamViewMode('hifz_results')}
+                  onClick={() => navigateToSubView('hifz_results')}
                 >
                   <BookOpen size={15} style={{ color: '#059669' }} />
                   <span>হিফজ ও নাজেরা ফলাফল</span>
@@ -4339,7 +4404,7 @@ export default function ExamPage({ initialViewMode }) {
                   type="button"
                   className="btn btn-secondary"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', fontSize: '0.82rem', whiteSpace: 'nowrap', borderColor: '#0284c7', color: '#0369a1', background: 'rgba(2, 132, 199, 0.08)' }}
-                  onClick={() => setExamViewMode('admit_card')}
+                  onClick={() => navigateToSubView('admit_card')}
                 >
                   <FileText size={15} style={{ color: '#0284c7' }} />
                   <span>প্রবেশপত্র</span>
@@ -4350,7 +4415,7 @@ export default function ExamPage({ initialViewMode }) {
                 className="btn btn-secondary"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', fontSize: '0.82rem', whiteSpace: 'nowrap', borderColor: '#f59e0b', color: '#b45309', background: 'rgba(245, 158, 11, 0.08)' }}
                 onClick={() => {
-                  setExamViewMode('annual_combined');
+                  navigateToSubView('annual_combined');
                   let cid = annualSelectedClass;
                   if (!cid) {
                     if (isStudentOrGuardian && studentOwnClass?._id) {
@@ -4508,10 +4573,7 @@ export default function ExamPage({ initialViewMode }) {
                     <button 
                       className="btn btn-primary" 
                       style={{ flex: 1, minWidth: '100px', fontSize: '0.85rem', padding: '8px 10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                      onClick={() => {
-                        setExamViewMode('marks');
-                        handleMarkEntryStart(exam);
-                      }}
+                      onClick={() => navigateToExam(exam, 'marks')}
                     >
                       <FileText size={14} />
                       <span>{isStudentOrGuardian ? 'ফলাফল দেখুন' : 'নম্বর এন্ট্রি'}</span>
@@ -4520,11 +4582,7 @@ export default function ExamPage({ initialViewMode }) {
                       <button 
                         className="btn btn-secondary" 
                         style={{ flex: 1, minWidth: '110px', fontSize: '0.85rem', padding: '8px 10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                        onClick={() => {
-                          setExamViewMode('merit');
-                          handleMarkEntryStart(exam);
-                          loadMeritListData('all', exam);
-                        }}
+                        onClick={() => navigateToExam(exam, 'merit')}
                       >
                         <Trophy size={14} style={{ color: '#d97706' }} />
                         <span>মেধা তালিকা</span>
@@ -5498,7 +5556,7 @@ export default function ExamPage({ initialViewMode }) {
                 প্রিন্ট কপিতে স্বাক্ষরকারী পদবিসমূহ:
               </label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {['শ্রেণী শিক্ষক', 'প্রতিষ্ঠান প্রধান', 'পরিচালক', 'প্রধান শিক্ষক, নূরানী বিভাগ', 'প্রধান শিক্ষিকা, বালিকা শাখা'].map(role => {
+                {['শ্রেণি শিক্ষক', 'প্রতিষ্ঠান প্রধান', 'পরিচালক', 'প্রধান শিক্ষক, নূরানী বিভাগ', 'প্রধান শিক্ষিকা, বালিকা শাখা'].map(role => {
                   const isSelected = selectedSignatureRoles.includes(role);
                   return (
                     <button

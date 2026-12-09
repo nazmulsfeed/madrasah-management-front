@@ -117,6 +117,28 @@ export default function DashboardLayout() {
     return 'ড্যাশবোর্ড';
   };
 
+  const getExamSubViewLabel = () => {
+    if (location.pathname !== '/exams') return null;
+    const params = new URLSearchParams(location.search);
+    const view = params.get('view') || '';
+    const examId = params.get('examId') || '';
+    const labels = {
+      seat_plan: 'সিট প্ল্যান',
+      routine: 'পরীক্ষার রুটিন',
+      hifz_results: 'হিফজ ও নাজেরা ফলাফল',
+      admit_card: 'প্রবেশপত্র',
+      annual_combined: 'সমন্বিত মেধা তালিকা',
+      merit: 'মেধা তালিকা',
+      marks: 'নম্বর এন্ট্রি ও ফলাফল',
+      student_result: 'শিক্ষার্থী ভিত্তিক ফলাফল',
+      subject_result: 'বিষয়ভিত্তিক ফলাফল',
+    };
+    if (examId) return labels[view] || 'নম্বর এন্ট্রি ও ফলাফল';
+    return labels[view] || null;
+  };
+
+  const examSubViewLabel = getExamSubViewLabel();
+
   const userInitial = user?.firstName
     ? user.firstName.charAt(0)
     : user?.username?.charAt(0)?.toUpperCase() || 'A';
@@ -279,7 +301,29 @@ export default function DashboardLayout() {
             <Building2 size={16} />
             {(typeof user?.institution === 'object' ? user?.institution?.name : user?.institution) || 'আন্-নূর ইসলামিক একাডেমি'}
             <ChevronLeft size={14} style={{ opacity: 0.4 }} />
-            <span>{getPageTitle()}</span>
+            {examSubViewLabel ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate('/exams')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: 'inherit',
+                    font: 'inherit',
+                    cursor: 'pointer',
+                    textDecoration: 'none',
+                  }}
+                >
+                  {getPageTitle()}
+                </button>
+                <ChevronLeft size={14} style={{ opacity: 0.4 }} />
+                <span>{examSubViewLabel}</span>
+              </>
+            ) : (
+              <span>{getPageTitle()}</span>
+            )}
           </div>
         </div>
 
