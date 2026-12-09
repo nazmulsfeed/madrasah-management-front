@@ -8,7 +8,13 @@ import {
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
 import { getMadrasahInfo } from '../../utils/helpers';
-import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, isMaktabName } from '../../utils/constants';
+import {
+  SECTION_OPTIONS,
+  MAKTAB_SUB_BRANCHES,
+  HIFZ_DEPARTMENTS,
+  KITAB_JAMATS,
+  isMaktabName
+} from '../../utils/constants';
 import { getMadrasahPrintStyles, getMadrasahHeaderHtml, getMadrasahFooterSignaturesHtml } from '../../utils/madrasahPrintUtils';
 import PrintSignatureRoleSelector from '../../components/common/PrintSignatureRoleSelector';
 
@@ -81,8 +87,18 @@ const getClassHierarchyOrder = (name) => {
     'নাজেরা বিভাগ': 15,
     'হিফজ বিভাগ': 16,
     'উর্দু জামাত': 17,
-    'তাইসীর জামাত': 18,
-    'মিযান মুনশায়িব জামাত': 19,
+    'খুসুসি জামাত': 18,
+    'তাইসীর জামাত': 19,
+    'মিযান মুনশায়িব জামাত': 20,
+    'নাহবেমীর জামাত': 21,
+    'হেদায়াতুন্নাহু জামাত': 22,
+    'কাফিয়া জামাত': 23,
+    'শরহে জামি জামাত': 24,
+    'শরহে বেকায়া জামাত': 25,
+    'জালালাইন জামাত': 26,
+    'মিশকাত জামাত': 27,
+    'দাওরায়ে হাদিস জামাত (তাকমিল)': 28,
+    'ইফতা জামাত': 29,
   };
   return HIERARCHY_MAP[s] ?? 99;
 };
@@ -120,12 +136,8 @@ const DEFAULT_PRINT_COLUMN_KEYS = [
 const DEPARTMENT_OPTIONS = [
   { value: 'all', label: 'সকল বিভাগ' },
   { value: 'নুরানী বিভাগ', label: 'নুরানী বিভাগ' },
-  { value: 'মক্তব বিভাগ', label: 'মক্তব বিভাগ' },
-  { value: 'নাজেরা বিভাগ', label: 'নাজেরা বিভাগ' },
-  { value: 'হিফজ বিভাগ', label: 'হিফজ বিভাগ' },
-  { value: 'উর্দু জামাত', label: 'উর্দু জামাত' },
-  { value: 'তাইসীর জামাত', label: 'তাইসীর জামাত' },
-  { value: 'মিযান মুনশায়িব জামাত', label: 'মিযান মুনশায়িব জামাত' },
+  ...HIFZ_DEPARTMENTS.map(d => ({ value: d, label: d })),
+  ...KITAB_JAMATS.map(j => ({ value: j, label: j })),
 ];
 
 export default function AssemblyAttendancePage() {
@@ -153,8 +165,8 @@ export default function AssemblyAttendancePage() {
   // Academic Classes (Excluding Special Department Names to avoid redundancy)
   const academicClasses = useMemo(() => {
     const specialDeptNames = [
-      'মক্তব বিভাগ', 'নাজেরা বিভাগ', 'হিফজ বিভাগ',
-      'উর্দু জামাত', 'তাইসীর জামাত', 'মিযান মুনশায়িব জামাত'
+      ...HIFZ_DEPARTMENTS,
+      ...KITAB_JAMATS
     ];
     return classes.filter(c => !specialDeptNames.includes(c.name?.trim()));
   }, [classes]);

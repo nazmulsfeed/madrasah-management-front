@@ -11,6 +11,7 @@ export default defineConfig({
   },
   plugins: [react()],
   server: {
+    host: true,
     port: 5173,
     proxy: {
       '/api/v1': {
@@ -20,6 +21,7 @@ export default defineConfig({
     },
   },
   preview: {
+    host: true,
     port: 5173,
     proxy: {
       '/api/v1': {

@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import useAuthStore from '../../store/authStore';
-import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, isMaktabName } from '../../utils/constants';
+import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, DEPARTMENT_OPTIONS, isMaktabName } from '../../utils/constants';
 import { toBnNumber, getNumericRoll } from '../../utils/helpers';
 import { matchesSearchQuery } from '../../utils/searchUtils';
 import WholeWordToggle from '../../components/common/WholeWordToggle';
@@ -47,16 +47,6 @@ const BN_MONTHS = [
   { value: 10, label: 'অক্টোবর' },
   { value: 11, label: 'নভেম্বর' },
   { value: 12, label: 'ডিসেম্বর' }
-];
-
-const DEPARTMENT_OPTIONS = [
-  'মক্তব বিভাগ',
-  'নাজেরা বিভাগ',
-  'হিফজ বিভাগ',
-  'নুরানী বিভাগ',
-  'উর্দু জামাত',
-  'তাইসীর জামাত',
-  'মিযান মুনশায়িব জামাত'
 ];
 
 export default function ManualFeeChecklistPage() {

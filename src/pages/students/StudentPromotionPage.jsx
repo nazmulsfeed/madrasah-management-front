@@ -5,7 +5,7 @@ import {
   Search, Award, ShieldAlert, Star, TrendingUp, CheckSquare, Square 
 } from 'lucide-react';
 import api from '../../api/axios';
-import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, isMaktabName } from '../../utils/constants';
+import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, DEPARTMENT_OPTIONS, isMaktabName } from '../../utils/constants';
 import { matchesSearchQuery } from '../../utils/searchUtils';
 import WholeWordToggle from '../../components/common/WholeWordToggle';
 
@@ -442,13 +442,9 @@ export default function StudentPromotionPage() {
                   }}
                 >
                   <option value="">সকল বিভাগ</option>
-                  <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
-                  <option value="নাজেরা বিভাগ">নাজেরা বিভাগ</option>
-                  <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
-                  <option value="নুরানী বিভাগ">নুরানী বিভাগ</option>
-                  <option value="উর্দু জামাত">উর্দু জামাত</option>
-                  <option value="তাইসীর জামাত">তাইসীর জামাত</option>
-                  <option value="মিযান মুনশায়িব জামাত">মিযান মুনশায়িব জামাত</option>
+                  {DEPARTMENT_OPTIONS.map((dept) => (
+                    <option key={dept} value={dept}>{dept}</option>
+                  ))}
                 </select>
               </div>
 
@@ -572,13 +568,9 @@ export default function StudentPromotionPage() {
                       }}
                     >
                       <option value="">উৎস বিভাগের অনুরূপ (ডিফল্ট)</option>
-                      <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
-                      <option value="নাজেরা বিভাগ">নাজেরা বিভাগ</option>
-                      <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
-                      <option value="নুরানী বিভাগ">নুরানী বিভাগ</option>
-                      <option value="উর্দু জামাত">উর্দু জামাত</option>
-                      <option value="তাইসীর জামাত">তাইসীর জামাত</option>
-                      <option value="মিযান মুনশায়িব জামাত">মিযান মুনশায়িব জামাত</option>
+                      {DEPARTMENT_OPTIONS.map((dept) => (
+                        <option key={dept} value={dept}>{dept}</option>
+                      ))}
                     </select>
                   </div>
 

@@ -5,7 +5,15 @@ import {
   AlertCircle, Loader, User, BookOpen, Key, Calendar, Camera, Trash2 
 } from 'lucide-react';
 import api from '../../api/axios';
-import { MAKTAB_SUB_BRANCHES, SECTION_OPTIONS } from '../../utils/constants';
+import {
+  MAKTAB_SUB_BRANCHES,
+  SECTION_OPTIONS,
+  KITAB_JAMATS,
+  HIFZ_DEPARTMENTS,
+  isKitabBranch,
+  isHifzDepartmentClassName,
+  isClassTenOrAbove
+} from '../../utils/constants';
 import ImageCropModal from '../../components/common/ImageCropModal';
 import BangladeshAddressFields from '../../components/common/BangladeshAddressFields';
 import { DEFAULT_ADDRESS } from '../../utils/bdAddressData';
@@ -153,7 +161,7 @@ export default function StudentCreatePage() {
       return branches.filter(b => b.name !== 'নুরানী শাখা' && b.name !== 'হিফজ শাখা');
     }
     if (stream === 'kitab') {
-      const kb = branches.filter(b => b.name === 'বালিকা শাখা (কিতাব বিভাগ)' || b.code === 'GIRLS_KITAB');
+      const kb = branches.filter(b => isKitabBranch(b));
       return kb.length > 0 ? kb : branches.filter(b => b.name !== 'হিফজ শাখা');
     }
     return branches.filter(b => b.name !== 'হিফজ শাখা');
@@ -162,7 +170,8 @@ export default function StudentCreatePage() {
   const handleStreamChange = (val) => {
     setStream(val);
     const nooraniBranch = branches.find(b => b.name === 'নুরানী শাখা' || b.code === 'NOORANI');
-    const kitabBranch = branches.find(b => b.name === 'বালিকা শাখা (কিতাব বিভাগ)' || b.code === 'GIRLS_KITAB');
+    const boysKitabBranch = branches.find(b => b.code === 'BOYS_KITAB' || b.name === 'বালক শাখা (কিতাব বিভাগ)');
+    const girlsKitabBranch = branches.find(b => b.code === 'GIRLS_KITAB' || b.name === 'বালিকা শাখা (কিতাব বিভাগ)');
 
     if (val === 'noorani') {
       setFormData(prev => ({ 
@@ -175,17 +184,20 @@ export default function StudentCreatePage() {
         hifzProgramType: ''
       }));
     } else if (val === 'kitab') {
+      const defaultKitabBranch = boysKitabBranch || girlsKitabBranch;
+      const inferredGender = defaultKitabBranch?.name?.includes('বালিকা') ? 'female' : 'male';
       const defaultDept = 'উর্দু জামাত';
       setFormData(prev => ({ 
         ...prev, 
         classLevelId: '', 
         sectionId: '', 
         rollNumber: '',
-        branchId: kitabBranch?._id || '',
-        gender: 'female',
+        branchId: defaultKitabBranch?._id || '',
+        gender: inferredGender,
         department: defaultDept,
         hifzProgramType: ''
       }));
+      fetchNextStudentId(inferredGender);
     } else {
       setFormData(prev => ({ 
         ...prev, 
@@ -200,43 +212,18 @@ export default function StudentCreatePage() {
   };
 
   const filteredClassLevels = (() => {
-    const selectedBranch = branches.find(b => b._id === formData.branchId);
-    const isKitab = selectedBranch?.name?.includes('কিতাব') || selectedBranch?.code === 'GIRLS_KITAB' || stream === 'kitab';
-
-    const KITAB_CLASSES = ['উর্দু জামাত', 'তাইসীর জামাত', 'মিযান মুনশায়িব জামাত'];
-
-    if (isKitab) {
-      // কিতাব বিভাগের জামাতসমূহ
-      const kitabClasses = classLevels.filter(c => KITAB_CLASSES.includes((c.name || '').trim()));
-      return kitabClasses.length > 0 ? kitabClasses : classLevels;
-    }
-
-    if (stream === 'hifz') {
-      if (formData.hifzProgramType === 'only_hifz') {
-        // শুধু হিফজ: শ্রেণি হবে মক্তব বিভাগ, নাজেরা বিভাগ, হিফজ বিভাগ
-        const hifzOnly = classLevels.filter(c => {
-          const n = (c.name || '').trim();
-          return n.includes('হিফজ') || n.includes('নাজেরা') || n.includes('মক্তব');
-        });
-        return hifzOnly;
-      } else {
-        // হিফজ + আলিয়া: জেনারেল একাডেমিক ক্লাস (প্লে থেকে ৯ম/১০ম শ্রেণি), কিতাব জামাত বা হিফজ জামাত সম্পূর্ণ বাদ
-        const aliyaClasses = classLevels.filter(c => {
-          const n = (c.name || '').trim();
-          const isKitabClass = KITAB_CLASSES.includes(n);
-          const isHifzClass = n.includes('হিফজ') || n.includes('নাজেরা') || n.includes('মক্তব');
-          return !isKitabClass && !isHifzClass;
-        });
-        return aliyaClasses;
-      }
+    if (stream === 'hifz' || stream === 'kitab') {
+      // হিফজ ও কিতাব বিভাগে প্লে থেকে নবম শ্রেণি পর্যন্ত থাকবে
+      return classLevels.filter(c => {
+        const n = (c.name || '').trim();
+        return !KITAB_JAMATS.includes(n) && !isHifzDepartmentClassName(n) && !isClassTenOrAbove(n);
+      });
     }
 
     // নুরানী স্ট্রিম: সাধারণ ক্লাস (প্লে থেকে ৫ম শ্রেণি), কোনো কিতাব জামাত বা হিফজ জামাত থাকবে না
     return classLevels.filter(c => {
       const n = (c.name || '').trim();
-      const isKitabClass = KITAB_CLASSES.includes(n);
-      const isHifzClass = n.includes('হিফজ') || n.includes('নাজেরা') || n.includes('মক্তব');
-      return !isKitabClass && !isHifzClass;
+      return !KITAB_JAMATS.includes(n) && !isHifzDepartmentClassName(n);
     });
   })();
 
@@ -295,10 +282,6 @@ export default function StudentCreatePage() {
       return;
     }
     let submitData = { ...formData };
-    if (!submitData.classLevelId && submitData.department) {
-      const match = classLevels.find(c => (c.name || '').trim() === submitData.department.trim());
-      if (match) submitData.classLevelId = match._id;
-    }
     const selectedClassName = classLevels.find(c => c._id === submitData.classLevelId)?.name || '';
     const isMaktabAdmission = (submitData.department || '').includes('মক্তব') || selectedClassName.includes('মক্তব');
 
@@ -722,7 +705,7 @@ export default function StudentCreatePage() {
                   <select className="form-select form-input" value={stream} onChange={e => handleStreamChange(e.target.value)} required>
                     <option value="noorani">নুরানী (Noorani)</option>
                     <option value="hifz">হিফজ (Hifz)</option>
-                    <option value="kitab">কিতাব বিভাগ (Kitab - বালিকা শাখা)</option>
+                    <option value="kitab">কিতাব বিভাগ (Kitab)</option>
                   </select>
                 </div>
 
@@ -769,19 +752,22 @@ export default function StudentCreatePage() {
                       onChange={e => {
                         const bId = e.target.value;
                         const selectedBranch = branches.find(b => b._id === bId);
-                        const isKitab = selectedBranch?.name?.includes('কিতাব') || selectedBranch?.code === 'GIRLS_KITAB';
-                        const inferredGender = (isKitab || selectedBranch?.name?.includes('বালিকা')) 
-                          ? 'female' 
+                        const isKitab = isKitabBranch(selectedBranch);
+                        const inferredGender = selectedBranch?.name?.includes('বালিকা')
+                          ? 'female'
                           : (selectedBranch?.name?.includes('বালক') ? 'male' : formData.gender);
+
+                        if (inferredGender !== formData.gender) {
+                          fetchNextStudentId(inferredGender);
+                        }
                         
                         if (isKitab) {
-                          const defaultDept = 'উর্দু জামাত';
+                          const nextDept = KITAB_JAMATS.includes(formData.department) ? formData.department : 'উর্দু জামাত';
                           setFormData(prev => ({
                             ...prev,
                             branchId: bId,
-                            gender: 'female',
-                            department: defaultDept,
-                            classLevelId: prev.classLevelId || ''
+                            gender: inferredGender,
+                            department: nextDept
                           }));
                           if (stream !== 'kitab') setStream('kitab');
                         } else {
@@ -789,7 +775,7 @@ export default function StudentCreatePage() {
                             ...prev, 
                             branchId: bId, 
                             gender: inferredGender,
-                            department: ['উর্দু জামাত', 'তাইসীর জামাত', 'মিযান মুনশায়িব জামাত'].includes(prev.department) ? '' : prev.department
+                            department: KITAB_JAMATS.includes(prev.department) ? '' : prev.department
                           }));
                         }
                       }} 
@@ -805,30 +791,28 @@ export default function StudentCreatePage() {
 
                 {(() => {
                   const currentBranch = branches.find(b => b._id === formData.branchId);
-                  const isKitab = currentBranch?.name?.includes('কিতাব') || currentBranch?.code === 'GIRLS_KITAB' || stream === 'kitab';
+                  const isKitab = isKitabBranch(currentBranch) || stream === 'kitab';
 
                   if (isKitab) {
                     return (
                       <div>
-                        <label className="form-label">জামাত / শ্রেণি (Kitab Class) *</label>
+                        <label className="form-label">জামাত *</label>
                         <select 
                           className="form-select form-input" 
                           value={formData.department} 
                           onChange={e => {
                             const dept = e.target.value;
-                            const matchClass = classLevels.find(c => (c.name || '').trim() === dept.trim());
                             setFormData(prev => ({ 
                               ...prev, 
-                              department: dept, 
-                              classLevelId: matchClass ? matchClass._id : prev.classLevelId 
+                              department: dept
                             }));
                           }} 
                           required
                         >
                           <option value="">-- জামাত নির্বাচন করুন --</option>
-                          <option value="উর্দু জামাত">উর্দু জামাত</option>
-                          <option value="তাইসীর জামাত">তাইসীর জামাত</option>
-                          <option value="মিযান মুনশায়িব জামাত">মিযান মুনশায়িব জামাত</option>
+                          {KITAB_JAMATS.map((jamat) => (
+                            <option key={jamat} value={jamat}>{jamat}</option>
+                          ))}
                         </select>
                       </div>
                     );
@@ -838,22 +822,16 @@ export default function StudentCreatePage() {
                     const isOnlyHifz = formData.hifzProgramType === 'only_hifz';
                     return (
                       <div>
-                        <label className="form-label">{isOnlyHifz ? 'হিফজ বিভাগ / শ্রেণি *' : 'হিফজ বিভাগ *'}</label>
+                        <label className="form-label">হিফজ বিভাগ *</label>
                         <select 
                           className="form-select form-input" 
                           value={formData.department} 
                           onChange={e => {
                             const dept = e.target.value;
-                            let autoClassId = formData.classLevelId;
-                            if (isOnlyHifz) {
-                              const matchClass = classLevels.find(c => (c.name || '').trim() === dept.trim());
-                              if (matchClass) autoClassId = matchClass._id;
-                            }
                             const isMaktab = dept.includes('মক্তব');
                             setFormData(prev => ({
                               ...prev,
                               department: dept,
-                              classLevelId: autoClassId,
                               maktabSubBranch: isMaktab ? prev.maktabSubBranch : '',
                               sectionId: isMaktab && isOnlyHifz && !prev.sectionId ? 'কোন সেকশন নাই' : prev.sectionId,
                             }));
@@ -861,9 +839,9 @@ export default function StudentCreatePage() {
                           required
                         >
                           <option value="">-- বিভাগ নির্বাচন করুন --</option>
-                          <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
-                          <option value="নাজেরা বিভাগ">নাজেরা বিভাগ</option>
-                          <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
+                          {HIFZ_DEPARTMENTS.map((dept) => (
+                            <option key={dept} value={dept}>{dept}</option>
+                          ))}
                         </select>
                       </div>
                     );
@@ -890,27 +868,27 @@ export default function StudentCreatePage() {
                   </div>
                 )}
 
-                {/* শ্রেণি (Class) Dropdown - শুধু হিফজ (only_hifz) অথবা কিতাব বিভাগের জন্য লুকানো থাকবে, কারণ তাদের বিভাগই তাদের শ্রেণি */}
-                {!(stream === 'hifz' && formData.hifzProgramType === 'only_hifz') && !(['কিতাব'].some(k => branches.find(b => b._id === formData.branchId)?.name?.includes(k)) || stream === 'kitab') && (
-                  <div>
-                    <label className="form-label">
-                      {stream === 'hifz' && formData.hifzProgramType === 'hifz_aliya' 
-                        ? 'আলিয়া শ্রেণি (General Academic Class) *' 
+                {/* শ্রেণি (Class) Dropdown - নুরানী, হিফজ ও কিতাব সব বিভাগেই প্লে থেকে শ্রেণি নির্বাচন বাধ্যতামূলক */}
+                <div>
+                  <label className="form-label">
+                    {stream === 'hifz' && formData.hifzProgramType === 'hifz_aliya'
+                      ? 'আলিয়া শ্রেণি (General Academic Class) *'
+                      : stream === 'kitab'
+                        ? 'শ্রেণি (প্লে থেকে নবম) *'
                         : 'শ্রেণি *'}
-                    </label>
-                    <select 
-                      className="form-select form-input" 
-                      value={formData.classLevelId} 
-                      onChange={e => setFormData({ ...formData, classLevelId: e.target.value })} 
-                      required
-                    >
-                      <option value="">-- শ্রেণি নির্বাচন করুন --</option>
-                      {filteredClassLevels.map(c => (
-                        <option key={c._id} value={c._id}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                  </label>
+                  <select 
+                    className="form-select form-input" 
+                    value={formData.classLevelId} 
+                    onChange={e => setFormData({ ...formData, classLevelId: e.target.value })} 
+                    required
+                  >
+                    <option value="">-- শ্রেণি নির্বাচন করুন --</option>
+                    {filteredClassLevels.map(c => (
+                      <option key={c._id} value={c._id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
 
                 <div>
                   <label className="form-label">সেকশন (Section) *</label>

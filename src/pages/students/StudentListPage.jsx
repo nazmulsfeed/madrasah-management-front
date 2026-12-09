@@ -19,7 +19,14 @@ import {
   FileText,
 } from 'lucide-react';
 import api from '../../api/axios';
-import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, isMaktabName } from '../../utils/constants';
+import {
+  SECTION_OPTIONS,
+  MAKTAB_SUB_BRANCHES,
+  DEPARTMENT_OPTIONS,
+  KITAB_JAMATS,
+  HIFZ_DEPARTMENTS,
+  isMaktabName
+} from '../../utils/constants';
 import useAuthStore from '../../store/authStore';
 import usePermissions from '../../hooks/usePermissions';
 import StudentExportModal from '../../components/students/StudentExportModal';
@@ -70,8 +77,8 @@ export default function StudentListPage() {
   // Academic Classes (Excluding Special Department Names to avoid redundancy in class dropdown)
   const academicClasses = useMemo(() => {
     const specialDeptNames = [
-      'মক্তব বিভাগ', 'নাজেরা বিভাগ', 'হিফজ বিভাগ',
-      'উর্দু জামাত', 'তাইসীর জামাত', 'মিযান মুনশায়িব জামাত',
+      ...HIFZ_DEPARTMENTS,
+      ...KITAB_JAMATS,
       'নুরানী বিভাগ', 'মক্তব', 'নাজেরা', 'হিফজ'
     ];
     return classes.filter(c => !specialDeptNames.includes(c.name?.trim()));
@@ -746,13 +753,9 @@ export default function StudentListPage() {
                 title="বিভাগ ফিল্টার"
               >
                 <option value="">সকল বিভাগ</option>
-                <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
-                <option value="নাজেরা বিভাগ">নাজেরা বিভাগ</option>
-                <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
-                <option value="নুরানী বিভাগ">নুরানী বিভাগ</option>
-                <option value="উর্দু জামাত">উর্দু জামাত</option>
-                <option value="তাইসীর জামাত">তাইসীর জামাত</option>
-                <option value="মিযান মুনশায়িব জামাত">মিযান মুনশায়িব জামাত</option>
+                {DEPARTMENT_OPTIONS.map((dept) => (
+                  <option key={dept} value={dept}>{dept}</option>
+                ))}
               </select>
             </div>
 

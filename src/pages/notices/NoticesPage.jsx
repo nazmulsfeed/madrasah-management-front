@@ -7,7 +7,7 @@ import AuditBadge from '../../components/common/AuditBadge';
 import PhysicalNoticePad from '../../components/notices/PhysicalNoticePad';
 import NasihotPopupManager from '../../components/notices/NasihotPopupManager';
 import { getMadrasahInfo } from '../../utils/helpers';
-import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, isMaktabName } from '../../utils/constants';
+import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, DEPARTMENT_OPTIONS, isMaktabName } from '../../utils/constants';
 
 const DEFAULT_FILTERS = {
   classLevel: '',
@@ -17,16 +17,6 @@ const DEFAULT_FILTERS = {
   maktabSubBranch: '',
   residentialStatus: ''
 };
-
-const DEPARTMENT_OPTIONS = [
-  'মক্তব বিভাগ',
-  'নাজেরা বিভাগ',
-  'হিফজ বিভাগ',
-  'নুরানী বিভাগ',
-  'উর্দু জামাত',
-  'তাইসীর জামাত',
-  'মিযান মুনশায়িব জামাত'
-];
 
 const RESIDENTIAL_LABELS = {
   residential: 'আবাসিক',

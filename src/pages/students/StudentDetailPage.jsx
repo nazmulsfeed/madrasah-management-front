@@ -6,7 +6,7 @@ import {
   Eye, EyeOff, Key, Camera, Trash2, Clock, Award, Utensils, Send, FileText
 } from 'lucide-react';
 import api from '../../api/axios';
-import { MAKTAB_SUB_BRANCHES, SECTION_OPTIONS } from '../../utils/constants';
+import { MAKTAB_SUB_BRANCHES, SECTION_OPTIONS, DEPARTMENT_OPTIONS } from '../../utils/constants';
 import useAuthStore from '../../store/authStore';
 import usePermissions from '../../hooks/usePermissions';
 import ImageCropModal from '../../components/common/ImageCropModal';
@@ -1648,13 +1648,9 @@ export default function StudentDetailPage() {
                       }}
                     >
                       <option value="">-- বিভাগ নির্বাচন করুন --</option>
-                      <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
-                      <option value="নাজেরা বিভাগ">নাজেরা বিভাগ</option>
-                      <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
-                      <option value="নুরানী বিভাগ">নুরানী বিভাগ</option>
-                      <option value="উর্দু জামাত">উর্দু জামাত</option>
-                      <option value="তাইসীর জামাত">তাইসীর জামাত</option>
-                      <option value="মিযান মুনশায়িব জামাত">মিযান মুনশায়িব জামাত</option>
+                      {DEPARTMENT_OPTIONS.map((dept) => (
+                        <option key={dept} value={dept}>{dept}</option>
+                      ))}
                     </select>
                   </div>
                   {(String(editFormData.department || '').includes('মক্তব') ||
