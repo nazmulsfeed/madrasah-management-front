@@ -133,6 +133,20 @@ export default function DashboardPage() {
 
   const userName = user?.fullName || user?.firstName || user?.username || '';
 
+  const dashboardImages = useMemo(() => {
+    try {
+      const raw = user?.institution?.dashboardImages;
+      const arr = Array.isArray(raw) ? raw : JSON.parse(raw || '[]');
+      return Array.isArray(arr) ? arr.filter(Boolean) : [];
+    } catch (e) { return []; }
+  }, [user?.institution?.dashboardImages]);
+  const [bannerIndex, setBannerIndex] = useState(0);
+  useEffect(() => {
+    if (dashboardImages.length < 2) return;
+    const timer = setInterval(() => setBannerIndex(i => (i + 1) % dashboardImages.length), 4000);
+    return () => clearInterval(timer);
+  }, [dashboardImages.length]);
+
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '300px' }}>
@@ -173,6 +187,39 @@ export default function DashboardPage() {
         </p>
 
       </div>
+
+      {/* মাদ্রাসার ছবি (সেটিংস → ড্যাশবোর্ড ছবি থেকে) */}
+      {dashboardImages.length > 0 && (
+        <div style={{ position: 'relative', borderRadius: '18px', overflow: 'hidden', marginBottom: '20px', boxShadow: 'var(--shadow-sm)' }}>
+          <img
+            src={dashboardImages[bannerIndex % dashboardImages.length]}
+            alt="মাদ্রাসার ছবি"
+            className="dashboard-banner-img"
+          />
+          {dashboardImages.length > 1 && (
+            <div style={{ position: 'absolute', bottom: '12px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '6px' }}>
+              {dashboardImages.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`ছবি ${i + 1}`}
+                  onClick={() => setBannerIndex(i)}
+                  style={{
+                    width: i === bannerIndex % dashboardImages.length ? '22px' : '8px',
+                    height: '8px',
+                    borderRadius: '999px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    background: i === bannerIndex % dashboardImages.length ? '#fff' : 'rgba(255,255,255,0.55)',
+                    transition: 'all 0.3s',
+                    padding: 0,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ডোমেইন ও হোস্টিং লাইভ কাউন্টডাউন টাইমার (শুধুমাত্র Super Admin ও Co-Super Admin) */}
       {(user?.userType === 'super_admin' || user?.userType === 'co_super_admin' || user?.adminRole === 'co_super_admin') && (

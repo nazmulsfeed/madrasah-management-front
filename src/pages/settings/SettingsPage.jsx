@@ -16,7 +16,8 @@ import {
   X,
   FileText,
   Scroll,
-  Megaphone
+  Megaphone,
+  Image as ImageIcon
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import usePermissions from '../../hooks/usePermissions';
@@ -89,6 +90,76 @@ export default function SettingsPage() {
   const [resetAlert, setResetAlert] = useState(null);
   const [welcomeMessage, setWelcomeMessage] = useState(user?.institution?.welcomeMessage || '');
   const [welcomeAlert, setWelcomeAlert] = useState(null);
+  const [bannerImages, setBannerImages] = useState(() => {
+    try {
+      const raw = user?.institution?.dashboardImages;
+      const arr = Array.isArray(raw) ? raw : JSON.parse(raw || '[]');
+      return Array.isArray(arr) ? arr.filter(Boolean) : [];
+    } catch (e) { return []; }
+  });
+  const [bannerAlert, setBannerAlert] = useState(null);
+
+  useEffect(() => {
+    try {
+      const raw = user?.institution?.dashboardImages;
+      const arr = Array.isArray(raw) ? raw : JSON.parse(raw || '[]');
+      if (Array.isArray(arr)) setBannerImages(arr.filter(Boolean));
+    } catch (e) {}
+  }, [user?.institution?.dashboardImages]);
+
+  const handleBannerSelect = (files) => {
+    const list = Array.from(files || []).filter(f => f.type.startsWith('image/'));
+    if (!list.length) return;
+    if (bannerImages.length + list.length > 5) {
+      setBannerAlert({ type: 'error', message: 'সর্বোচ্চ ৫টি ছবি দেওয়া যাবে' });
+      return;
+    }
+    list.forEach(file => {
+      if (file.size > 15 * 1024 * 1024) {
+        setBannerAlert({ type: 'error', message: 'ছবির আকার ১৫ মেগাবাইটের বেশি হতে পারবে না' });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1600;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          setBannerImages(prev => (prev.length < 5 ? [...prev, dataUrl] : prev));
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleBannerSubmit = async (e) => {
+    e.preventDefault();
+    setBannerAlert(null);
+    setIsActionLoading(true);
+    try {
+      const res = await api.patch('/users/institution/update', { dashboardImages: bannerImages });
+      setBannerAlert({ type: 'success', message: 'ড্যাশবোর্ডের ছবি সফলভাবে সেভ হয়েছে! ড্যাশবোর্ডে দেখা যাবে।' });
+      const currentUser = useAuthStore.getState().user;
+      const updatedUser = {
+        ...currentUser,
+        institution: currentUser.institution && typeof currentUser.institution === 'object'
+          ? { ...currentUser.institution, ...res.data.data.institution }
+          : res.data.data.institution
+      };
+      useAuthStore.setState({ user: updatedUser });
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+    } catch (err) {
+      setBannerAlert({ type: 'error', message: err.response?.data?.message || 'ছবি সেভ করতে সমস্যা হয়েছে' });
+    } finally {
+      setIsActionLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (user?.institution && typeof user.institution === 'object' && user.institution.welcomeMessage !== undefined) {
@@ -152,6 +223,7 @@ export default function SettingsPage() {
     { key: 'security', label: 'নিরাপত্তা ও পাসওয়ার্ড', icon: Shield },
     ...(isSuperOrAdmin ? [{ key: 'data-reset', label: 'ডেটা রিসেট', icon: Database }] : []),
     ...(isSuperOrAdmin ? [{ key: 'welcome', label: 'স্বাগত বার্তা', icon: Megaphone }] : []),
+    ...(isSuperOrAdmin ? [{ key: 'banner', label: 'ড্যাশবোর্ড ছবি', icon: ImageIcon }] : []),
   ];
 
   const sections = allSections;
@@ -1084,6 +1156,66 @@ export default function SettingsPage() {
                     </button>
                   )}
                 </div>
+              </form>
+            </div>
+          )}
+          {/* 8. DASHBOARD IMAGE (ONLY SUPER/CO/ADMIN) */}
+          {activeSection === 'banner' && (
+            <div>
+              <h2 style={{ fontSize: '1.25rem', marginBottom: '24px' }}>ড্যাশবোর্ড ছবি</h2>
+
+              {bannerAlert && (
+                <div style={{
+                  padding: '12px 16px',
+                  borderRadius: '6px',
+                  marginBottom: '20px',
+                  backgroundColor: bannerAlert.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                  color: bannerAlert.type === 'success' ? '#10b981' : '#ef4444',
+                  border: bannerAlert.type === 'success' ? '1px solid #10b981' : '1px solid #ef4444',
+                  fontSize: '0.9rem'
+                }}>
+                  {bannerAlert.message}
+                </div>
+              )}
+
+              <form onSubmit={handleBannerSubmit}>
+                <p style={{ margin: '0 0 16px 0', fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                  মাদ্রাসা ভবন, গেট ইত্যাদির ছবি আপলোড করুন — ড্যাশবোর্ডে স্বাগত বার্তার নিচে বড় করে দেখা যাবে।
+                  একাধিক ছবি দিলে স্লাইডশো হিসেবে একে একে বদলাবে। সর্বোচ্চ ৫টি ছবি।
+                </p>
+
+                <label className="btn btn-secondary" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
+                  <Upload size={16} /> ছবি আপলোড করুন ({bannerImages.length}/৫)
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    style={{ display: 'none' }}
+                    onChange={(e) => { handleBannerSelect(e.target.files); e.target.value = ''; }}
+                  />
+                </label>
+
+                {bannerImages.length > 0 && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '14px', marginBottom: '20px' }}>
+                    {bannerImages.map((src, i) => (
+                      <div key={i} style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+                        <img src={src} alt={`ড্যাশবোর্ড ছবি ${i + 1}`} style={{ width: '100%', height: '140px', objectFit: 'cover', display: 'block' }} />
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => setBannerImages(prev => prev.filter((_, j) => j !== i))}
+                          style={{ position: 'absolute', top: '8px', right: '8px', background: 'rgba(239, 68, 68, 0.92)', color: '#fff', display: 'flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <Trash2 size={14} /> মুছুন
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <button type="submit" className="btn btn-primary" disabled={isActionLoading}>
+                  {isActionLoading ? 'সেভ হচ্ছে...' : 'ড্যাশবোর্ড ছবি সেভ করুন'}
+                </button>
               </form>
             </div>
           )}

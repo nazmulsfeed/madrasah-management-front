@@ -3984,3 +3984,73 @@ input, select, textarea, button, .form-input, .form-select, .btn {
 [data-theme='zindagi'] .role-perm-tabs .btn-ghost { color: #C4DDD2 !important; }
 [data-theme='zindagi'] .role-perm-tabs .btn-ghost:hover,
 [data-theme='zindagi'] .role-perm-tabs .btn-ghost:focus-visible { background: rgba(233, 246, 240, 0.12) !important; color: #F2F8F5 !important; }
+
+/* Dashboard banner image: fits desktop and mobile without distortion */
+.dashboard-banner-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+/* Login page: madrasa image as full-page background */
+.login-page.has-banner {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-image 0.6s ease-in-out;
+}
+.login-page.has-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(8, 71, 58, 0.55) 0%, rgba(8, 71, 58, 0.75) 100%);
+  z-index: 0;
+}
+.login-page.has-banner > * {
+  position: relative;
+  z-index: 1;
+}
+.login-page.has-banner .login-hero {
+  background: transparent;
+}
+.login-page.has-banner .login-hero h1 {
+  background: none;
+  -webkit-text-fill-color: #F2F8F5;
+  color: #F2F8F5;
+}
+.login-page.has-banner .login-hero p,
+.login-page.has-banner .login-feature {
+  color: #D9EFE7;
+}
+.login-page.has-banner .login-form-side {
+  background: transparent;
+}
+.login-page.has-banner .login-hero-content {
+  background: rgba(8, 71, 58, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(233, 246, 240, 0.22);
+  border-radius: 24px;
+  padding: 36px 32px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+.login-page.has-banner .login-form-container {
+  background: rgba(8, 71, 58, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(233, 246, 240, 0.22);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  color: #F2F8F5;
+}
+.login-page.has-banner .login-form-title,
+.login-page.has-banner .login-form-container .form-label {
+  color: #F2F8F5;
+}
+.login-page.has-banner .login-form-subtitle,
+.login-page.has-banner .login-remember {
+  color: #D9EFE7;
+}
+.login-page.has-banner .login-form-container .form-input {
+  background: rgba(255, 255, 255, 0.92);
+}

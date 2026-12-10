@@ -17,6 +17,26 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [isHomeworkPublic, setIsHomeworkPublic] = useState(false);
+  const [bannerImages, setBannerImages] = useState([]);
+  const [bannerIndex, setBannerIndex] = useState(0);
+
+  useEffect(() => {
+    const fetchBanner = async () => {
+      try {
+        const res = await api.get('/users/institution/public');
+        if (res.data.success && Array.isArray(res.data.data.dashboardImages)) {
+          setBannerImages(res.data.data.dashboardImages.filter(Boolean));
+        }
+      } catch (err) {}
+    };
+    fetchBanner();
+  }, []);
+
+  useEffect(() => {
+    if (bannerImages.length < 2) return;
+    const timer = setInterval(() => setBannerIndex(i => (i + 1) % bannerImages.length), 4000);
+    return () => clearInterval(timer);
+  }, [bannerImages.length]);
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'zindagi');
 
   // Handle theme changes
@@ -144,7 +164,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-page" style={{ position: 'relative' }}>
+    <div
+      className={`login-page${bannerImages.length > 0 ? ' has-banner' : ''}`}
+      style={{
+        position: 'relative',
+        ...(bannerImages.length > 0
+          ? { backgroundImage: `url(${bannerImages[bannerIndex % bannerImages.length]})` }
+          : {}),
+      }}
+    >
       {/* টপবার কন্ট্রোলস (অ্যাপ ইনস্টল, পুশ নোটিফিকেশন, থিম) */}
       <div 
         style={{
