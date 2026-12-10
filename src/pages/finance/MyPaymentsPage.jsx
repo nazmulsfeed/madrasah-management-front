@@ -209,7 +209,34 @@ export default function MyPaymentsPage() {
               </button>
             )}
           </div>
-          <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', display: 'block' }}>
+          
+          <div className="mobile-cards mypayments-mobile-cards">
+            {unpaidInvoices.map(inv => (
+              <div key={inv._id} className="mobile-card-item" style={selectedInvoices.includes(inv._id) ? { border: '1.5px solid var(--primary-500)' } : undefined}>
+                <div className="mobile-card-top">
+                  <input
+                    type="checkbox"
+                    checked={selectedInvoices.includes(inv._id)}
+                    onChange={() => handleSelectInvoice(inv._id)}
+                    style={{ width: '18px', height: '18px', marginTop: '4px', cursor: 'pointer', flexShrink: 0 }}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <h4 className="mobile-card-name">{inv.title}</h4>
+                      <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: 'rgba(239,68,68,0.12)', color: '#b91c1c', flexShrink: 0 }}>বকেয়া</span>
+                    </div>
+                    <div className="mobile-card-sub">{inv.invoiceNumber} • {inv.student?.user?.firstName || user?.firstName} {inv.student?.user?.lastName || user?.lastName}</div>
+                  </div>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">শেষ তারিখ</span><span className="val">{formatDateDDMMYYYY(inv.dueDate)}</span></div>
+                  <div><span className="lbl">মোট বিল</span><span className="val">৳ {inv.payableTotal}</span></div>
+                  <div><span className="lbl">বকেয়া</span><span className="val" style={{ color: '#e11d48' }}>৳ {inv.balance}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="desktop-table-view table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
             <table className="table" style={{ minWidth: '650px', width: '100%' }}>
               <thead>
                 <tr>
@@ -266,7 +293,46 @@ export default function MyPaymentsPage() {
         <div className="p-6 border-b border-slate-100">
           <h2 className="text-lg font-semibold text-slate-800">পেমেন্ট হিস্ট্রি ও রশিদ</h2>
         </div>
-        <div className="table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%', display: 'block' }}>
+        
+        <div className="mobile-cards mypayments-history-cards">
+          {allPayments.length > 0 ? allPayments.map(payment => {
+            const inv = payment.invoice || {};
+            const badge = payment.status === 'success'
+              ? { label: 'পরিশোধিত', bg: 'rgba(16,185,129,0.14)', color: '#047857' }
+              : payment.status === 'pending'
+              ? { label: 'অপেক্ষাধীন', bg: 'rgba(245,158,11,0.16)', color: '#b45309' }
+              : { label: 'বাতিল', bg: 'rgba(239,68,68,0.12)', color: '#b91c1c' };
+            return (
+              <div key={payment._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{inv.title || 'পেমেন্ট'}</h4>
+                    <div className="mobile-card-sub">ইনভয়েস: {inv.invoiceNumber || '—'}</div>
+                  </div>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: badge.bg, color: badge.color, flexShrink: 0 }}>{badge.label}</span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">তারিখ</span><span className="val">{formatDateDDMMYYYY(payment.createdAt || payment.paymentDate)}</span></div>
+                  <div><span className="lbl">ট্রানজেকশন</span><span className="val" style={{ textTransform: 'uppercase' }}>{payment.method || 'CASH'}</span></div>
+                  <div><span className="lbl">জমা দেওয়া হয়েছে</span><span className="val" style={{ color: '#059669' }}>৳ {payment.amount}</span></div>
+                </div>
+                {payment.transactionReference && (
+                  <div className="mobile-card-sub" style={{ marginTop: 0 }}>TxnID: {payment.transactionReference}</div>
+                )}
+                {payment.status === 'success' && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-secondary btn-sm" onClick={() => viewReceipt(inv, payment)}>
+                      <Receipt size={14} /> রশিদ দেখুন
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          }) : (
+            <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি</div>
+          )}
+        </div>
+        <div className="desktop-table-view table-responsive" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: '100%' }}>
           <table className="table" style={{ minWidth: '650px', width: '100%' }}>
             <thead>
               <tr>
