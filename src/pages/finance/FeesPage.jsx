@@ -1649,6 +1649,63 @@ export default function FeesPage() {
             </div>
           ) : (
             <div className="card table-container" style={{ padding: 0 }}>
+              <div className="mobile-cards fees-mobile-cards">
+                {filteredInvoices.map((inv) => {
+                  const sName = inv.student?.user ? `${inv.student.user.firstName || ''} ${inv.student.user.lastName || ''}`.trim() : 'অজানা';
+                  const matchedSt = students.find(st =>
+                    (inv.student?._id && st._id === inv.student._id) ||
+                    (inv.student?.studentId && st.studentId === inv.student.studentId) ||
+                    (typeof inv.student === 'string' && (st._id === inv.student || st.studentId === inv.student))
+                  );
+                  const enrollment = inv.student?.currentEnrollment || matchedSt?.currentEnrollment;
+                  const classNameVal = enrollment?.classLevel?.name || '—';
+                  const rawSection = enrollment?.section;
+                  const sectionNameVal = (typeof rawSection === 'object' && rawSection?.name)
+                    ? rawSection.name
+                    : (typeof rawSection === 'string' && rawSection !== '—' && rawSection !== 'none' && rawSection !== 'কোন সেকশন নাই' ? rawSection : '');
+                  return (
+                    <div key={inv._id} className="mobile-card-item">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <h4 className="mobile-card-name">{sName}</h4>
+                          <div className="mobile-card-sub">আইডি: {inv.student?.studentId || '—'} • {inv.invoiceNumber}</div>
+                          {inv.guardian && <div className="mobile-card-sub">অভিভাবক: {inv.guardian.name} ({inv.guardian.relationship})</div>}
+                        </div>
+                        <span className={`badge ${inv.status === 'paid' ? 'badge-active' : inv.status === 'partial' ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                          {inv.status === 'paid' ? 'পরিশোধিত' : inv.status === 'partial' ? 'আংশিক' : 'বকেয়া'}
+                        </span>
+                      </div>
+                      <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                        <div><span className="lbl">শ্রেণি ও সেকশন</span><span className="val">{classNameVal}{sectionNameVal ? ` (${sectionNameVal})` : ''}</span></div>
+                        <div><span className="lbl">টোটাল (৳)</span><span className="val">{inv.payableTotal}</span></div>
+                        <div><span className="lbl">বকেয়া (৳)</span><span className="val" style={{ color: inv.balance > 0 ? 'var(--danger)' : 'var(--success)' }}>{inv.balance}</span></div>
+                      </div>
+                      <div className="mobile-card-sub" style={{ marginTop: 0 }}>{inv.title} • ইস্যু: {formatDateDDMMYYYY(inv.issueDate)}</div>
+                      <div className="mobile-card-actions">
+                        <button className="btn btn-secondary btn-sm" onClick={() => handleOpenSlipModal(inv)}>
+                          <Eye size={14} /> রসিদ
+                        </button>
+                        {inv.status !== 'paid' && (
+                          <button className="btn btn-primary btn-sm" onClick={() => handleOpenPaymentModal(inv)}>
+                            <DollarSign size={14} /> পেমেন্ট
+                          </button>
+                        )}
+                        {isSuperAdmin && (
+                          <>
+                            <button className="btn btn-ghost btn-sm" onClick={() => handleOpenEditInvoiceModal(inv)} title="ইনভয়েস এডিট করুন" style={{ flex: '0 0 auto' }}>
+                              <Edit size={14} />
+                            </button>
+                            <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDeleteInvoice(inv)} title="ইনভয়েস ডিলিট করুন" style={{ flex: '0 0 auto' }}>
+                              <Trash2 size={14} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="desktop-table-view table-wrapper">
               <table className="table">
                 <thead>
                   <tr>
@@ -1770,6 +1827,7 @@ export default function FeesPage() {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </>
@@ -1788,6 +1846,37 @@ export default function FeesPage() {
             </div>
           ) : (
             <div className="card table-container" style={{ padding: 0 }}>
+              <div className="mobile-cards fees-pending-cards">
+                {pendingPayments.map((pay) => {
+                  const sName = pay.student?.user ? `${pay.student.user.firstName || ''} ${pay.student.user.lastName || ''}`.trim() : 'অজানা';
+                  return (
+                    <div key={pay._id} className="mobile-card-item">
+                      <div>
+                        <h4 className="mobile-card-name">{sName}</h4>
+                        <div className="mobile-card-sub">আইডি: {pay.student?.studentId}{pay.guardian ? ` • অভিভাবক: ${pay.guardian.name}` : ''}</div>
+                        <div className="mobile-card-sub">{pay.invoice?.invoiceNumber} • বকেয়া: ৳{pay.invoice?.balance}</div>
+                      </div>
+                      <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                        <div><span className="lbl">মাস / বিবরণ</span><span className="val">{pay.feeMonth}</span></div>
+                        <div><span className="lbl">মাধ্যম</span><span className="val">{getMethodLabel(pay.method)}</span></div>
+                        <div><span className="lbl">সর্বমোট (৳)</span><span className="val" style={{ color: 'var(--primary)' }}>{pay.amount + (pay.gatewayCharge || 0)}</span></div>
+                      </div>
+                      <div className="mobile-card-sub" style={{ marginTop: 0 }}>
+                        {pay.invoice?.title} • পরিমাণ: ৳{pay.amount} • চার্জ: ৳{pay.gatewayCharge || 0} • TxnID: {pay.transactionReference || '—'}
+                      </div>
+                      <div className="mobile-card-actions">
+                        <button className="btn btn-success btn-sm" onClick={() => openVerifyModal(pay)}>
+                          <CheckCircle size={14} /> ভেরিফাই
+                        </button>
+                        <button className="btn btn-danger btn-sm" onClick={() => handleRejectPending(pay._id)}>
+                          <X size={14} /> বাতিল
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="desktop-table-view table-wrapper">
               <table className="table">
                 <thead>
                   <tr>
@@ -1851,6 +1940,7 @@ export default function FeesPage() {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </>
@@ -1940,6 +2030,53 @@ export default function FeesPage() {
             </div>
           ) : (
             <div className="card table-container" style={{ padding: 0 }}>
+              <div className="mobile-cards fees-dues-cards">
+                {studentDuesSummary.map((item) => (
+                  <div key={item.studentId} className="mobile-card-item">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <h4 className="mobile-card-name">{item.studentName}</h4>
+                        <div className="mobile-card-sub">আইডি: {item.studentCode} • রোল: {item.roll}</div>
+                        <div className="mobile-card-sub">{item.guardianName} • {item.guardianPhone}</div>
+                      </div>
+                      <span style={{ fontWeight: 800, color: '#b91c1c', whiteSpace: 'nowrap' }}>
+                        ৳{item.totalDue.toLocaleString('bn-BD', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                      <div><span className="lbl">শ্রেণি</span><span className="val">{item.className}</span></div>
+                      <div><span className="lbl">সেকশন</span><span className="val">{item.sectionName && item.sectionName !== '—' ? item.sectionName : '—'}</span></div>
+                      <div><span className="lbl">ইনভয়েস</span><span className="val">{item.invoices.length}টি</span></div>
+                    </div>
+                    <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
+                      {item.dueItems.map((dItem, i) => (
+                        <span key={i} className="badge badge-warning" style={{ fontSize: '0.75rem', padding: '2px 8px' }}>{dItem}</span>
+                      ))}
+                    </div>
+                    <div className="mobile-card-actions">
+                      <button
+                        type="button" className="btn btn-secondary btn-sm"
+                        onClick={() => { setSearchQuery(item.studentCode || item.studentName); setActiveTab('invoices'); }}
+                      >
+                        <Eye size={14} /> ইনভয়েস দেখুন
+                      </button>
+                      <button
+                        type="button" className="btn btn-primary btn-sm"
+                        onClick={() => {
+                          setUnifiedForm(prev => ({ ...prev, student: item.studentId, includeMonthlyFee: false, payNow: true, paymentAmount: item.totalDue }));
+                          setIsInvoiceModalOpen(true);
+                        }}
+                      >
+                        বকেয়া আদায়
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                <div style={{ padding: '4px 12px 14px', fontWeight: 800, color: '#b91c1c', textAlign: 'right' }}>
+                  সর্বমোট বকেয়া: ৳{totalDuesAmount.toLocaleString('bn-BD', { minimumFractionDigits: 2 })}
+                </div>
+              </div>
+              <div className="desktop-table-view table-wrapper">
               <table className="table">
                 <thead>
                   <tr>
@@ -2037,6 +2174,7 @@ export default function FeesPage() {
                   </tr>
                 </tfoot>
               </table>
+              </div>
             </div>
           )}
         </div>
