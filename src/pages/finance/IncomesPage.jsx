@@ -405,7 +405,52 @@ export default function IncomesPage() {
             )}
           </div>
         ) : (
-          <table className="table">
+          
+          <>
+          <div className="mobile-cards incomes-mobile-cards" style={{ padding: 0 }}>
+            {filteredIncomes.map((income) => {
+              const catObj = income.category;
+              const catName = typeof catObj === 'object' && catObj?.name ? catObj.name : (income.category || 'সাধারণ আয়');
+              const isDonation = typeof catObj === 'object' && catObj?.type === 'donation';
+              return (
+                <div key={income._id} className="mobile-card-item">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h4 className="mobile-card-name">{catName}{isDonation ? ' (অনুদান)' : ''}</h4>
+                      <div className="mobile-card-sub">{income.donorName || 'পাবলিক / সাধারণ'}{income.donorPhone ? ` • ${income.donorPhone}` : ''}</div>
+                    </div>
+                    <span className={`badge ${income.status === 'approved' ? 'badge-active' : income.status === 'rejected' ? 'badge-danger' : 'badge-warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                      {income.status === 'approved' ? 'অনুমোদিত' : income.status === 'rejected' ? 'বাতিল' : 'অপেক্ষাধীন'}
+                    </span>
+                  </div>
+                  <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                    <div><span className="lbl">তারিখ</span><span className="val">{formatDateDDMMYYYY(income.date)}</span></div>
+                    <div><span className="lbl">মাধ্যম</span><span className="val">{getMethodBadge(income.paymentMethod)}</span></div>
+                    <div><span className="lbl">পরিমাণ (৳)</span><span className="val" style={{ color: 'var(--success)' }}>{income.amount?.toLocaleString('en-IN')}</span></div>
+                  </div>
+                  {(income.notes || income.transactionReference || income.receivedBy) && (
+                    <div className="mobile-card-sub" style={{ marginTop: 0 }}>
+                      {income.notes ? `নোট: ${income.notes}` : ''}{income.transactionReference ? ` Ref: ${income.transactionReference}` : ''}{income.receivedBy ? ` • আদায়কারী: ${`${income.receivedBy.firstName || ''} ${income.receivedBy.lastName || ''}`.trim() || 'স্টাফ'}` : ''}
+                    </div>
+                  )}
+                  {canManage && (
+                    <div className="mobile-card-actions">
+                      {canApprove && income.status === 'pending' && (
+                        <>
+                          <button className="btn btn-success btn-sm" onClick={() => handleApprove(income._id)}>অনুমোদন</button>
+                          <button className="btn btn-danger btn-sm" onClick={() => handleReject(income._id)}>বাতিল</button>
+                        </>
+                      )}
+                      <button className="btn btn-secondary btn-sm" onClick={() => openPrintModal(income)}><Printer size={14} /> রসিদ</button>
+                      <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDelete(income._id)} style={{ flex: '0 0 auto' }}><Trash2 size={14} /></button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th style={{ width: '120px' }}>তারিখ</th>
@@ -545,6 +590,8 @@ export default function IncomesPage() {
               })}
             </tbody>
           </table>
+</div>
+          </>
         )}
       </div>
 

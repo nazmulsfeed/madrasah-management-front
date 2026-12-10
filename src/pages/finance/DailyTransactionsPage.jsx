@@ -914,7 +914,37 @@ export default function DailyTransactionsPage() {
           </div>
         ) : (
           <div className="table-responsive print-table-container">
-            <table className="table print-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0 }}>
+            
+          <>
+          <div className="mobile-cards daily-txn-cards" style={{ padding: 0 }}>
+            {filteredTransactions.map((t, idx) => {
+              const isInc = t.type === 'income';
+              const methodObj = methodMap[t.method] || { label: t.method, color: '#475569', bg: '#f1f5f9' };
+              return (
+                <div key={t.id || idx} className="mobile-card-item">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h4 className="mobile-card-name">{t.category || 'সাধারণ হিসাব'}</h4>
+                      <div className="mobile-card-sub">{t.description || '—'}</div>
+                    </div>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: isInc ? '#dcfce7' : '#fee2e2', color: isInc ? '#15803d' : '#b91c1c' }}>
+                      {isInc ? 'আয়' : 'ব্যয়'}
+                    </span>
+                  </div>
+                  <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                    <div><span className="lbl">তারিখ</span><span className="val">{formatDateDDMMYYYY(t.date)}</span></div>
+                    <div><span className="lbl">শাখা / মাধ্যম</span><span className="val">{t.branch || 'প্রধান শাখা'} • {methodObj.label}</span></div>
+                    <div><span className="lbl">টাকা (৳)</span><span className="val" style={{ color: isInc ? '#059669' : '#dc2626' }}>{Number(t.amount || 0).toLocaleString('en-IN')}</span></div>
+                  </div>
+                  {t.reference && t.reference !== '-' && (
+                    <div className="mobile-card-sub" style={{ marginTop: 0 }}>রেফারেন্স: #{t.reference}</div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+<div className="desktop-table-view">
+<table className="table print-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0 }}>
               <thead>
                 <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
                   <th className="col-date" style={{ padding: '12px 14px', textAlign: 'left', fontSize: '0.85rem', fontWeight: 700, width: '14%' }}>তারিখ ও রেফারেন্স</th>
@@ -1028,6 +1058,8 @@ export default function DailyTransactionsPage() {
                 </tr>
               </tbody>
             </table>
+</div>
+          </>
           </div>
         )}
       </div>

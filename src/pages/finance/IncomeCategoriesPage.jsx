@@ -317,7 +317,27 @@ export default function IncomeCategoriesPage() {
             )}
           </div>
         ) : (
-          <table className="table">
+          
+          <>
+          <div className="mobile-cards income-cat-cards" style={{ padding: 0 }}>
+            {filteredCategories.map((category) => (
+              <div key={category._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <h4 className="mobile-card-name">{category.name}</h4>
+                  <span style={{ flexShrink: 0 }}>{getTypeBadge(category.type)}</span>
+                </div>
+                <div className="mobile-card-sub" style={{ marginTop: 0 }}>{category.description || 'কোনো বিবরণ নেই'}</div>
+                {canManage && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-secondary btn-sm" onClick={() => handleOpenModal(category)}><Edit size={14} /> এডিট</button>
+                    <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDelete(category._id)} style={{ flex: '0 0 auto' }}><Trash2 size={14} /></button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th style={{ width: '60px', textAlign: 'center' }}>#</th>
@@ -370,6 +390,8 @@ export default function IncomeCategoriesPage() {
               ))}
             </tbody>
           </table>
+</div>
+          </>
         )}
       </div>
 
