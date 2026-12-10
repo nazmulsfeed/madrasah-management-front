@@ -955,7 +955,30 @@ export default function ExamPage({ initialViewMode }) {
 
         {/* Subject Marksheet Table */}
         <div className="card table-container" style={{ padding: 0 }}>
-          <table className="table">
+          <>
+
+          <div className="mobile-cards exam-subject-result-cards" style={{ padding: 0 }}>
+            {examRes.subjects.map((sub, idx) => (
+              <div key={sub.markId || idx} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{sub.subjectName}</h4>
+                    <div className="mobile-card-sub">কোড: {sub.subjectCode || '—'}</div>
+                  </div>
+                  <span className={`badge ${sub.isPassed ? 'badge-active' : 'badge-danger'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {sub.isPassed ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">প্রাপ্ত / পূর্ণমান</span><span className="val">{(sub.marksObtained !== null && typeof sub.marksObtained === 'object') ? sub.marksObtained.marksObtained : sub.marksObtained} / {sub.totalMarks}</span></div>
+                  <div><span className="lbl">শতকরা</span><span className="val">{sub.percentage}%</span></div>
+                  <div><span className="lbl">গ্রেড / জিপিএ</span><span className="val">{sub.grade} / {(sub.gradePoint ?? 0).toFixed(1)}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th style={{ width: '50px', textAlign: 'center' }}>ক্রমিক</th>
@@ -997,6 +1020,8 @@ export default function ExamPage({ initialViewMode }) {
               ))}
             </tbody>
           </table>
+</div>
+</>
         </div>
 
         {/* Annual Cumulative Card if available */}
@@ -3253,7 +3278,33 @@ export default function ExamPage({ initialViewMode }) {
             ) : (
               <div className="animate-slide-up">
                 <div className="card table-container" style={{ padding: 0 }}>
-                  <table className="table">
+                  <>
+
+                  <div className="mobile-cards exam-student-results-cards" style={{ padding: 0 }}>
+                    {studentResults.map(res => {
+                      const rawMarks = res.marksObtained;
+                      const marks = (rawMarks !== null && typeof rawMarks === 'object') ? (rawMarks.marksObtained ?? '') : (rawMarks ?? '');
+                      const grade = calculateGrade(marks);
+                      return (
+                        <div key={res._id} className="mobile-card-item">
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ minWidth: 0 }}>
+                              <h4 className="mobile-card-name">{res.subject?.name}</h4>
+                              {user?.userType === 'guardian' && (
+                                <div className="mobile-card-sub">{res.student?.firstName} {res.student?.lastName}</div>
+                              )}
+                            </div>
+                            <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                              <strong style={{ fontSize: '1.05rem' }}>{marks}</strong>
+                              <div><span className={`badge ${getGradeBadgeClass(grade)}`} style={{ fontSize: '0.7rem', padding: '1px 8px' }}>{grade}</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+<div className="desktop-table-view">
+<table className="table">
                     <thead>
                       <tr>
                         {user?.userType === 'guardian' && <th>শিক্ষার্থীর নাম</th>}
@@ -3286,6 +3337,8 @@ export default function ExamPage({ initialViewMode }) {
                       })}
                     </tbody>
                   </table>
+</div>
+</>
                 </div>
               </div>
             )
@@ -3298,7 +3351,75 @@ export default function ExamPage({ initialViewMode }) {
           ) : (
             <div className="animate-slide-up">
               <div className="card table-container" style={{ padding: 0 }}>
-                <table className="table">
+                <>
+
+                <div className="mobile-cards exam-marks-entry-cards" style={{ padding: 0 }}>
+                  {students.map((student, idx) => {
+                    const studentId = student._id;
+                    const roll = student.currentEnrollment?.rollNumber || '—';
+                    const studentName = student.user?.fullName ||
+                      `${student.user?.firstName || ''} ${student.user?.lastName || ''}`.trim();
+                    if (selectedSubject === 'all') {
+                      const studentMarksList = Array.isArray(marksData[studentId]) ? marksData[studentId] : [];
+                      return (
+                        <div key={studentId} className="mobile-card-item">
+                          <div>
+                            <h4 className="mobile-card-name">{studentName}</h4>
+                            <div className="mobile-card-sub">রোল: {roll} • {student.studentId}</div>
+                          </div>
+                          {studentMarksList.length === 0 ? (
+                            <span className="text-muted text-sm">কোনো নম্বর পাওয়া যায়নি</span>
+                          ) : (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                              {studentMarksList.map((m, sIdx) => (
+                                <span key={sIdx} className="badge badge-info" style={{ fontSize: '0.78rem', padding: '4px 8px' }}>
+                                  {m.subjectName}: {typeof m.marksObtained === 'object' ? m.marksObtained?.marksObtained : m.marksObtained} ({m.grade})
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+                    const currentSub = subjects.find(s => s._id === selectedSubject);
+                    const subMaxMarks = Number(currentSub?.totalMarks) || 100;
+                    const currentMarks = marksData[studentId] ?? '';
+                    const grade = calculateGrade(currentMarks, subMaxMarks);
+                    return (
+                      <div key={studentId} className="mobile-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <h4 className="mobile-card-name">{studentName}</h4>
+                            <div className="mobile-card-sub">রোল: {roll} • {student.studentId}</div>
+                          </div>
+                          <span className={`badge ${getGradeBadgeClass(grade)}`} style={{ fontSize: '0.75rem', padding: '2px 10px', flexShrink: 0 }}>{grade}</span>
+                        </div>
+                        <div>
+                          <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block', marginBottom: '4px' }}>প্রাপ্ত নম্বর (পূর্ণমান {subMaxMarks})</span>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className="form-input"
+                            style={{
+                              width: '100%', textAlign: 'center', marginBottom: 0, boxSizing: 'border-box',
+                              borderColor: currentMarks !== '' && Number(parseBnToEnNumber(currentMarks)) > subMaxMarks ? 'var(--danger, #ef4444)' : undefined
+                            }}
+                            placeholder={`০ - ${subMaxMarks}`}
+                            value={currentMarks}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              if (/^[0-9০-৯.]*$/.test(raw)) {
+                                handleMarkChange(studentId, raw);
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+<div className="desktop-table-view">
+<table className="table">
                   <thead>
                     <tr>
                       <th style={{ width: '60px', textAlign: 'center' }}>ক্রম</th>
@@ -3384,6 +3505,8 @@ export default function ExamPage({ initialViewMode }) {
                     })}
                   </tbody>
                 </table>
+</div>
+</>
 
                 {selectedSubject !== 'all' && (
                   <div style={{ padding: '16px 20px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '12px', background: 'var(--bg-secondary)', borderBottomLeftRadius: '16px', borderBottomRightRadius: '16px' }}>
@@ -3730,7 +3853,51 @@ export default function ExamPage({ initialViewMode }) {
                         </div>
                       ) : (
                         <div className="card table-container" style={{ padding: 0 }}>
-                          <table className="table">
+                          <>
+
+                          <div className="mobile-cards exam-filtered-result-cards" style={{ padding: 0 }}>
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleToggleSelectAll(filtered)} style={{ marginBottom: '12px' }}>
+                              {isAllSelected ? 'সব বাতিল করুন' : 'সবাইকে নির্বাচন করুন'}
+                            </button>
+                            {filtered.map(m => {
+                              const stId = String(m.student?._id || m._id);
+                              const isChecked = selectedStudentCheckboxes.has(stId);
+                              const marks = Number(m.marksObtained) || 0;
+                              const pct = subMax > 0 ? Math.round((marks / subMax) * 100) : marks;
+                              const grade = calculateGrade(marks, subMax);
+                              const isPass = pct >= 33;
+                              const stName = m.student?.fullName || m.student?.user?.fullName || `${m.student?.user?.firstName || ''} ${m.student?.user?.lastName || ''}`.trim() || '—';
+                              const roll = m.student?.currentEnrollment?.rollNumber || '—';
+                              const sId = m.student?.studentId || '—';
+                              return (
+                                <div key={stId} className="mobile-card-item" style={isChecked ? { border: '1.5px solid var(--primary-500)' } : undefined}>
+                                  <div className="mobile-card-top">
+                                    <input
+                                      type="checkbox" checked={isChecked}
+                                      onChange={() => handleToggleStudent(stId)}
+                                      style={{ width: '18px', height: '18px', marginTop: '4px', cursor: 'pointer', flexShrink: 0 }}
+                                    />
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                                        <h4 className="mobile-card-name">{stName}</h4>
+                                        <span className={`badge ${isPass ? 'badge-active' : 'badge-danger'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                                          {isPass ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ'}
+                                        </span>
+                                      </div>
+                                      <div className="mobile-card-sub">রোল: {roll} • আইডি: {sId}</div>
+                                    </div>
+                                  </div>
+                                  <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                                    <div><span className="lbl">প্রাপ্ত নম্বর</span><span className="val">{marks} / {subMax}</span></div>
+                                    <div><span className="lbl">শতকরা</span><span className="val">{pct}%</span></div>
+                                    <div><span className="lbl">গ্রেড</span><span className="val">{grade}</span></div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+<div className="desktop-table-view">
+<table className="table">
                             <thead>
                               <tr>
                                 <th style={{ width: '45px', textAlign: 'center' }}>
@@ -3800,6 +3967,8 @@ export default function ExamPage({ initialViewMode }) {
                               })}
                             </tbody>
                           </table>
+</div>
+</>
                         </div>
                       )}
                     </div>
@@ -3916,7 +4085,50 @@ export default function ExamPage({ initialViewMode }) {
                 </div>
               ) : (
                 <div className="card table-container" style={{ padding: 0, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                  <table className="table" style={{ width: '100%', minWidth: `${680 + (meritSubjectsList.length * 105)}px` }}>
+                  <>
+
+                  <div className="mobile-cards exam-merit-cards" style={{ padding: 0 }}>
+                    {meritList.map((item, idx) => {
+                      const student = item.student;
+                      const roll = student.currentEnrollment?.rollNumber || '—';
+                      const studentName = student.user?.fullName || `${student.user?.firstName || ''} ${student.user?.lastName || ''}`.trim();
+                      return (
+                        <div key={student._id || idx} className="mobile-card-item">
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                            <div style={{ minWidth: 0 }}>
+                              <h4 className="mobile-card-name">{studentName}</h4>
+                              <div className="mobile-card-sub">আইডি: {student.studentId} • রোল: {roll}</div>
+                            </div>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
+                              {item.rankText}
+                            </span>
+                          </div>
+                          {meritSubjectsList.length > 0 && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                              {meritSubjectsList.map(sub => {
+                                const rec = item.studentMarksObj?.[sub._id];
+                                const rawScore = rec?.marksObtained;
+                                const score = (rawScore !== null && typeof rawScore === 'object') ? (rawScore.marksObtained ?? '') : (rawScore ?? '');
+                                const hasScore = score !== null && score !== undefined && score !== '';
+                                return (
+                                  <span key={sub._id} className="badge badge-info" style={{ fontSize: '0.75rem', padding: '3px 8px' }}>
+                                    {sub.name}: {hasScore ? score : '—'}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                          <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                            <div><span className="lbl">সর্বমোট মার্ক</span><span className="val">{item.subjectsCountWithMarks === 0 ? '—' : `${item.totalObtained} / ${item.totalFullMarks || 100}`}</span></div>
+                            <div><span className="lbl">শতকরা / জিপিএ</span><span className="val">{item.subjectsCountWithMarks === 0 ? '—' : `${item.percentage}% / ${item.gpa || '0.00'}`}</span></div>
+                            <div><span className="lbl">গ্রেড / স্ট্যাটাস</span><span className="val">{item.overallGrade} • {item.subjectsCountWithMarks === 0 ? 'অনুপস্থিত' : item.isIncomplete ? 'অসম্পূর্ণ' : item.isPassed ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ'}</span></div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+<div className="desktop-table-view">
+<table className="table" style={{ width: '100%', minWidth: `${680 + (meritSubjectsList.length * 105)}px` }}>
                     <thead>
                       <tr>
                         <th style={{ width: '50px', textAlign: 'center' }}>ক্রম</th>
@@ -4038,6 +4250,8 @@ export default function ExamPage({ initialViewMode }) {
                       })}
                     </tbody>
                   </table>
+</div>
+</>
                 </div>
               )}
             </div>
@@ -4225,7 +4439,33 @@ export default function ExamPage({ initialViewMode }) {
               </div>
             ) : (
               <div className="table-responsive">
-                <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <>
+
+                <div className="mobile-cards exam-annual-merit-cards" style={{ padding: 0 }}>
+                  {annualData.rankings.map((st) => (
+                    <div key={st.studentId} className="mobile-card-item">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <h4 className="mobile-card-name">{st.name}</h4>
+                          <div className="mobile-card-sub">আইডি: {st.studentCode} • রোল: {st.rollNumber || '—'}</div>
+                        </div>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
+                          {st.rankText}
+                        </span>
+                      </div>
+                      <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                        <div><span className="lbl">১ম সাময়িক</span><span className="val">{st.term1Obtained} / {st.term1Max}</span></div>
+                        <div><span className="lbl">২য় সাময়িক</span><span className="val">{st.term2Obtained} / {st.term2Max}</span></div>
+                        <div><span className="lbl">৩য় সাময়িক</span><span className="val">{st.term3Obtained} / {st.term3Max}</span></div>
+                        <div><span className="lbl">সর্বমোট</span><span className="val" style={{ color: '#d97706' }}>{st.grandTotalObtained} / {st.grandTotalMaxMarks}</span></div>
+                        <div><span className="lbl">শতকরা</span><span className="val">{st.overallPercentage}%</span></div>
+                        <div><span className="lbl">গ্রেড</span><span className="val">{st.overallGrade}</span></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+<div className="desktop-table-view">
+<table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
                       <th style={{ padding: '12px 14px', width: '140px', textAlign: 'center' }}>বার্ষিক মেধা স্থান</th>
@@ -4286,6 +4526,8 @@ export default function ExamPage({ initialViewMode }) {
                     ))}
                   </tbody>
                 </table>
+</div>
+</>
               </div>
             )}
           </div>
