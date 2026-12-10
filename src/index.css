@@ -3822,5 +3822,36 @@ input, select, textarea, button, .form-input, .form-select, .btn {
   }
 }
 
-
-
+/* ── Mobile tables: nothing gets cut off; wide tables scroll sideways.
+      Teacher attendance uses student-list style mobile cards (2026-12-10) ── */
+.teacher-mobile-cards { display: none; }
+@media screen and (max-width: 768px) {
+  .table-wrapper,
+  .table-container,
+  .table-responsive {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100% !important;
+  }
+  .table th {
+    padding: 8px 6px !important;
+    font-size: 0.76rem !important;
+    white-space: normal !important;
+    letter-spacing: 0 !important;
+  }
+  .table td {
+    padding: 7px 6px !important;
+    font-size: 0.82rem;
+  }
+  .table td input,
+  .table td select { max-width: 100%; }
+  .teacher-stats-bar {
+    padding: 8px 12px !important;
+    font-size: 0.74rem !important;
+    row-gap: 2px !important;
+  }
+  .teacher-mobile-cards {
+    display: block !important;
+    padding: 12px 12px 0;
+  }
+}

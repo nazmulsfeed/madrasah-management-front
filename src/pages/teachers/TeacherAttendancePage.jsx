@@ -1005,7 +1005,7 @@ export default function TeacherAttendancePage() {
       {dateMode === 'single' ? (
         <div className="card table-container" style={{ padding: 0, borderRadius: '14px', overflow: 'hidden' }}>
           {/* Compact Stats Sub-bar */}
-          <div style={{ padding: '8px 16px', background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', fontSize: '0.78rem' }}>
+          <div className="teacher-stats-bar" style={{ padding: '8px 16px', background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', fontSize: '0.78rem' }}>
             <div className="text-muted flex gap-6" style={{ alignItems: 'center' }}>
               <span>মোট স্টাফ: <strong>{stats.total}</strong> জন</span>
               <span>• হাজিরার হার: <strong>{stats.presentRate}%</strong></span>
@@ -1021,7 +1021,146 @@ export default function TeacherAttendancePage() {
             </div>
           </div>
 
-          <div className="table-wrapper" style={{ overflowX: 'auto' }}>
+          
+          {/* মোবাইল কার্ড ভিউ (< 768px) — ছাত্র তালিকার কার্ড ডিজাইন অনুসরণে */}
+          <div className="teacher-mobile-cards">
+            {filteredRecords.length > 0 ? filteredRecords.map((t) => {
+              const isPresent = t.status === 'present';
+              const isAbsent = t.status === 'absent';
+              const isLate = t.status === 'late';
+              const isLeave = t.status === 'on_leave';
+              const badge = isPresent
+                ? { label: 'উপস্থিত', bg: 'rgba(16,185,129,0.14)', color: '#047857' }
+                : isAbsent
+                ? { label: 'অনুপস্থিত', bg: 'rgba(239,68,68,0.12)', color: '#b91c1c' }
+                : isLate
+                ? { label: 'বিলম্ব', bg: 'rgba(245,158,11,0.16)', color: '#b45309' }
+                : isLeave
+                ? { label: 'ছুটি', bg: 'rgba(59,130,246,0.14)', color: '#1d4ed8' }
+                : { label: 'অপেক্ষমান', bg: 'var(--bg-tertiary)', color: 'var(--text-muted)' };
+              const sourceLabel = t.source === 'zkteco_device' ? 'ডিভাইস'
+                : t.source === 'rfid_card' ? 'কার্ড'
+                : t.source === 'auto_cron' ? 'অটো-অনুপস্থিত'
+                : (isPresent || isAbsent || isLate || isLeave) ? 'ম্যানুয়াল' : '—';
+              const statusBtn = (active, color) => ({
+                flex: 1, padding: '9px 2px', fontSize: '0.8rem',
+                fontWeight: active ? 700 : 500, border: 'none', cursor: 'pointer',
+                background: active ? color : 'transparent',
+                color: active ? '#fff' : 'var(--text-secondary)',
+              });
+              return (
+                <div
+                  key={t.teacherId}
+                  style={{
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '16px',
+                    padding: '14px',
+                    marginBottom: '12px',
+                    boxShadow: 'var(--shadow-sm)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                  }}
+                >
+                  {/* টপ: ছবি/আইকন, নাম, স্ট্যাটাস ব্যাজ */}
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                    <div style={{
+                      width: '46px', height: '46px', borderRadius: '50%', flexShrink: 0,
+                      background: 'rgba(16,185,129,0.12)', display: 'flex',
+                      alignItems: 'center', justifyContent: 'center',
+                      border: '1.5px solid var(--border-color)',
+                    }}>
+                      <User size={24} strokeWidth={1.75} color="var(--primary)" />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                        <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, lineHeight: 1.25 }}>{t.name}</h4>
+                        <span style={{
+                          fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px',
+                          background: badge.bg, color: badge.color, whiteSpace: 'nowrap', flexShrink: 0,
+                        }}>{badge.label}</span>
+                      </div>
+                      <div style={{ marginTop: '4px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {getStaffDesignation(t)}{t.deviceUserId ? <> • আইডি: <strong style={{ color: 'var(--primary-600)' }}>{t.deviceUserId}</strong></> : null}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* মিডল: মোবাইল, পাঞ্চ, মাধ্যম গ্রিড */}
+                  <div style={{
+                    display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px',
+                    background: 'var(--bg-tertiary)', padding: '8px 10px', borderRadius: '10px',
+                    fontSize: '0.8rem', textAlign: 'center',
+                  }}>
+                    <div style={{ minWidth: 0 }}>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block' }}>মোবাইল</span>
+                      <strong style={{ color: 'var(--text-primary)', fontFamily: 'monospace', fontSize: '0.76rem' }}>{t.phone || '—'}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block' }}>পাঞ্চ লগ</span>
+                      {t.punchCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => setActivePunchLog({ teacherName: t.name, punchCount: t.punchCount, punchTimes: t.punchTimes || [] })}
+                          style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: 700, color: 'var(--primary-600)', fontSize: '0.8rem', padding: 0, display: 'inline-flex', alignItems: 'center', gap: '3px' }}
+                        >
+                          <Clock size={12} /> {t.punchCount} পাঞ্চ
+                        </button>
+                      ) : <strong style={{ color: 'var(--text-primary)' }}>—</strong>}
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block' }}>মাধ্যম</span>
+                      <strong style={{ color: 'var(--text-primary)' }}>{sourceLabel}</strong>
+                    </div>
+                  </div>
+
+                  {/* হাজিরা স্ট্যাটাস বাটন */}
+                  <div style={{ display: 'flex', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+                    <button type="button" onClick={() => handleStatusChange(t.teacherId, isPresent ? 'not_assigned' : 'present')} style={statusBtn(isPresent, 'var(--success)')}>উপস্থিত</button>
+                    <button type="button" onClick={() => handleStatusChange(t.teacherId, isAbsent ? 'not_assigned' : 'absent')} style={{ ...statusBtn(isAbsent, 'var(--danger)'), borderLeft: '1px solid var(--border-color)', borderRight: '1px solid var(--border-color)' }}>অনুপস্থিত</button>
+                    <button type="button" onClick={() => handleStatusChange(t.teacherId, isLate ? 'not_assigned' : 'late')} style={{ ...statusBtn(isLate, '#f59e0b'), borderRight: '1px solid var(--border-color)' }}>বিলম্ব</button>
+                    <button type="button" onClick={() => handleStatusChange(t.teacherId, isLeave ? 'not_assigned' : 'on_leave')} style={statusBtn(isLeave, '#3b82f6')}>ছুটি</button>
+                  </div>
+
+                  {/* ইন/আউট টাইম ও মন্তব্য */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <label style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                      ইন-টাইম
+                      <input
+                        type="text" value={t.inTime || ''} placeholder="08:00 AM"
+                        onChange={e => handleFieldChange(t.teacherId, 'inTime', e.target.value)}
+                        className="form-input text-center font-mono"
+                        style={{ width: '100%', height: '34px', fontSize: '0.8rem', marginTop: '3px', boxSizing: 'border-box' }}
+                      />
+                    </label>
+                    <label style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                      আউট-টাইম
+                      <input
+                        type="text" value={t.outTime || ''} placeholder="04:00 PM"
+                        onChange={e => handleFieldChange(t.teacherId, 'outTime', e.target.value)}
+                        className="form-input text-center font-mono"
+                        style={{ width: '100%', height: '34px', fontSize: '0.8rem', marginTop: '3px', boxSizing: 'border-box' }}
+                      />
+                    </label>
+                  </div>
+                  <input
+                    type="text" value={t.remarks || ''} placeholder="মন্তব্য..."
+                    onChange={e => handleFieldChange(t.teacherId, 'remarks', e.target.value)}
+                    className="form-input"
+                    style={{ width: '100%', height: '34px', fontSize: '0.8rem', boxSizing: 'border-box' }}
+                  />
+                </div>
+              );
+            }) : (
+              <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                কোনো শিক্ষকের তথ্য পাওয়া যায়নি
+              </div>
+            )}
+          </div>
+
+          {/* ডেস্কটপ টেবিল ভিউ (>= 768px) */}
+          <div className="desktop-table-view table-wrapper" style={{ overflowX: 'auto' }}>
             <table className="table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-color)' }}>
