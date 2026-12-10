@@ -70,7 +70,31 @@ export default function LoanManagementPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards loan-mobile-cards" style={{ padding: 0 }}>
+            {loans.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো ঋণের তথ্য পাওয়া যায়নি</div>
+            ) : loans.map((l) => (
+              <div key={l._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{l.personName}</h4>
+                    <div className="mobile-card-sub">{l.type === 'given' ? 'প্রদত্ত ঋণ' : 'গৃহীত ঋণ'} • {new Date(l.date).toLocaleDateString('bn-BD')}</div>
+                  </div>
+                  <span className={`badge ${l.status === 'paid' ? 'badge-success' : 'badge-primary'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {l.status === 'paid' ? 'পরিশোধিত' : 'চলমান'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">পরিমাণ (৳)</span><span className="val">{l.amount.toLocaleString('en-IN')}</span></div>
+                  <div><span className="lbl">অবশিষ্ট (৳)</span><span className="val" style={{ color: 'var(--danger)' }}>{l.remainingBalance.toLocaleString('en-IN')}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>ধরন</th>
@@ -113,6 +137,8 @@ export default function LoanManagementPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       )}
 

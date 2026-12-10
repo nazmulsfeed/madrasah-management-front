@@ -638,7 +638,51 @@ export default function ExpenseVouchersPage() {
           </div>
         ) : (
           <div className="table-responsive">
-            <table className="table">
+            <>
+
+          <div className="mobile-cards voucher-mobile-cards" style={{ padding: 0 }}>
+            {filteredVouchers.map((v) => (
+              <div key={v._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{v.payeeName}</h4>
+                    <div className="mobile-card-sub">{v.voucherNumber} • {formatDateDDMMYYYY(v.date)}{v.description ? ` • ${v.description}` : ''}</div>
+                  </div>
+                  <span className={`badge ${v.status === 'approved' ? 'badge-active' : v.status === 'level_1_approved' ? 'badge-primary' : v.status === 'rejected' ? 'badge-danger' : 'badge-warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {v.status === 'approved' ? 'অনুমোদিত' : v.status === 'level_1_approved' ? 'যাচাইকৃত (L1)' : v.status === 'rejected' ? 'বাতিল' : 'অপেক্ষাধীন'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">ব্যয় খাত</span><span className="val">{v.expenseAccountDetails?.name || 'ব্যয় খাত'}</span></div>
+                  <div><span className="lbl">ফান্ড খাত</span><span className="val">{v.fundAccountDetails?.name || 'ফান্ড খাত'}</span></div>
+                  <div><span className="lbl">পরিমাণ (৳)</span><span className="val" style={{ color: '#ef4444' }}>{v.amount?.toLocaleString('en-IN')}</span></div>
+                </div>
+                <div className="mobile-card-sub" style={{ marginTop: 0 }}>
+                  মাধ্যম: {methodMap[v.paymentMethod] || v.paymentMethod}
+                  {v.preparedByName ? ` • এন্ট্রি: ${v.preparedByName}` : ''}
+                  {v.approvedByName ? ` • অনুমোদন: ${v.approvedByName}` : ''}
+                  {v.verifiedByName ? ` • যাচাই: ${v.verifiedByName}` : ''}
+                </div>
+                <div className="mobile-card-actions">
+                  <button className="btn btn-secondary btn-sm" onClick={() => openPrintModal(v)}><Printer size={14} /> ভাউচার</button>
+                  {canVerify && v.status === 'pending' && (
+                    <button className="btn btn-primary btn-sm" onClick={() => handleVerify(v._id)}>যাচাই</button>
+                  )}
+                  {canApprove && (v.status === 'pending' || v.status === 'level_1_approved') && (
+                    <>
+                      <button className="btn btn-success btn-sm" onClick={() => handleApprove(v._id)}>অনুমোদন</button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleReject(v._id)}>বাতিল</button>
+                    </>
+                  )}
+                  {canManage && (
+                    <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDelete(v._id)} style={{ flex: '0 0 auto' }}><Trash2 size={14} /></button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
               <thead>
                 <tr>
                   <th style={{ width: '130px' }}>তারিখ / নং</th>
@@ -807,6 +851,8 @@ export default function ExpenseVouchersPage() {
                 ))}
               </tbody>
             </table>
+</div>
+</>
           </div>
         )}
       </div>

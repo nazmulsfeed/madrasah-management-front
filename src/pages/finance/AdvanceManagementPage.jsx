@@ -505,7 +505,45 @@ export default function AdvanceManagementPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards advance-mobile-cards" style={{ padding: 0 }}>
+            {filtered.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো অগ্রিমের তথ্য নেই</div>
+            ) : filtered.map((adv) => {
+              const due = pendingDue(adv);
+              const statusInfo = STATUS_LABELS[adv.status] || { label: adv.status, cls: 'badge-primary' };
+              const isFullyAdjusted = adv.status === 'adjusted' || due === 0;
+              return (
+                <div key={adv._id} className="mobile-card-item">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h4 className="mobile-card-name">{adv.personName}</h4>
+                      <div className="mobile-card-sub">
+                        {adv.personType === 'staff' ? 'শিক্ষক/স্টাফ' : 'অন্যান্য'} • {adv.date ? new Date(adv.date).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                        {adv.reason ? ` • ${adv.reason}` : ''}
+                      </div>
+                    </div>
+                    <span className={`badge ${statusInfo.cls}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>{statusInfo.label}</span>
+                  </div>
+                  <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                    <div><span className="lbl">অগ্রিম (৳)</span><span className="val">{Number(adv.amount || 0).toLocaleString('en-IN')}</span></div>
+                    <div><span className="lbl">সমন্বিত (৳)</span><span className="val" style={{ color: 'var(--success)' }}>{Number(adv.adjustedAmount || 0).toLocaleString('en-IN')}</span></div>
+                    <div><span className="lbl">বাকি (৳)</span><span className="val" style={{ color: due > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>{due.toLocaleString('en-IN')}</span></div>
+                  </div>
+                  {canManage && (
+                    <div className="mobile-card-actions">
+                      <button className="btn btn-success btn-sm" onClick={() => openAdjust(adv)} disabled={isFullyAdjusted}>সমন্বয়</button>
+                      <button className="btn btn-secondary btn-sm" onClick={() => openEdit(adv)} disabled={isFullyAdjusted}>এডিট</button>
+                      <button className="btn btn-ghost btn-sm text-danger" onClick={() => setDeleteConfirm(adv._id)} disabled={isFullyAdjusted} style={{ flex: '0 0 auto' }}><Trash2 size={14} /></button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th style={{ width: '36px' }}>#</th>
@@ -651,6 +689,8 @@ export default function AdvanceManagementPage() {
               </tfoot>
             )}
           </table>
+</div>
+</>
         </div>
       )}
 
