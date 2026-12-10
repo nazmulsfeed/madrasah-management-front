@@ -393,7 +393,7 @@ export default function StudentDetailPage() {
   const st = statusMap[student.status] || statusMap.active;
 
   return (
-    <div className="animate-fade-in" style={{ paddingBottom: '40px' }}>
+    <div className="animate-fade-in student-detail-page" style={{ paddingBottom: '40px' }}>
       {/* Toast Alert */}
       {toast && (
         <div style={{
@@ -545,7 +545,7 @@ export default function StudentDetailPage() {
           </div>
 
           {/* তথ্য */}
-          <div style={{ flex: 1 }}>
+          <div className="student-detail-info" style={{ flex: 1, minWidth: 0 }}>
             <div className="flex-between" style={{ marginBottom: '8px' }}>
               <div>
                 <h2 style={{ marginBottom: '4px' }}>{name}</h2>
@@ -729,7 +729,7 @@ export default function StudentDetailPage() {
 
       {/* ট্যাব */}
       <div 
-        className="flex gap-8 mb-24" 
+        className="flex gap-8 mb-24 student-detail-tabs" 
         style={{ 
           borderBottom: '1px solid var(--border-color)', 
           paddingBottom: '0',
@@ -1030,7 +1030,7 @@ export default function StudentDetailPage() {
                   const rate = total > 0 ? Math.round(((present + late) / total) * 100) : 0;
 
                   return (
-                    <div style={{
+                    <div className="student-attendance-stats" style={{
                       display: 'grid',
                       gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
                       gap: '12px',
@@ -1201,7 +1201,7 @@ export default function StudentDetailPage() {
         )}
 
         {activeTab === 'fees' && (
-          <div className="card" style={{ padding: '24px', borderRadius: '16px', background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color)' }}>
+          <div className="card student-fees-card" style={{ padding: '24px', borderRadius: '16px', background: 'var(--card-bg, #ffffff)', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1223,7 +1223,7 @@ export default function StudentDetailPage() {
             </div>
 
             {/* Metrics cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '24px' }}>
+            <div className="student-fees-metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '24px' }}>
               <div className="card" style={{ padding: '16px', background: 'var(--body-bg, #f8fafc)', border: '1px solid var(--border-color)', borderRadius: '12px' }}>
                 <span className="text-muted text-xs font-semibold">মোট ইনভয়েস</span>
                 <div style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: '4px', fontFamily: 'Inter' }}>

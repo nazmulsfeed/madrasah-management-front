@@ -3889,3 +3889,72 @@ input, select, textarea, button, .form-input, .form-select, .btn {
   .mobile-card-actions { display: flex; gap: 8px; }
   .mobile-card-actions .btn { flex: 1; padding: 8px; font-size: 0.8rem; }
 }
+
+/* ── Student detail: prevent text cutting on mobile ── */
+.student-detail-page {
+  max-width: 100%;
+  overflow-x: clip;
+}
+.student-detail-page .grid > *,
+.student-detail-page .flex > *,
+.student-detail-page .flex-between > * {
+  min-width: 0;
+}
+.student-detail-page .font-semibold,
+.student-detail-page .text-sm,
+.student-detail-page .mobile-card-name,
+.student-detail-page .mobile-card-sub,
+.student-detail-page .mobile-info-grid .val,
+.student-detail-page h1,
+.student-detail-page h2,
+.student-detail-page h3,
+.student-detail-page h4,
+.student-detail-page p {
+  overflow-wrap: anywhere;
+}
+.student-detail-page .btn {
+  white-space: normal;
+  text-align: center;
+}
+@media (max-width: 768px) {
+  .student-detail-page .page-header {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 12px;
+  }
+  .student-detail-page .page-title {
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+  .student-detail-page .card {
+    padding: 16px;
+  }
+  .student-detail-page .student-detail-info {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .student-detail-page .student-detail-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible !important;
+    white-space: normal !important;
+    gap: 2px !important;
+  }
+  .student-detail-page .student-detail-tabs .btn {
+    padding: 10px 8px !important;
+    font-size: 0.86rem;
+  }
+  .student-detail-page .student-attendance-stats,
+  .student-detail-page .student-fees-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .student-detail-page .student-attendance-stats > div:last-child {
+    grid-column: span 2;
+  }
+  .student-detail-page .student-fees-card {
+    padding: 16px !important;
+  }
+  .student-detail-page .mobile-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
