@@ -597,7 +597,26 @@ export default function AccountingReportsPage() {
           </div>
 
           <div className="table-responsive">
-            <table className="table print-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0 }}>
+            <>
+
+          <div className="mobile-cards trial-balance-cards no-print" style={{ padding: 0 }}>
+            {filteredRows.map((item, idx) => (
+              <div key={idx} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{item.name}</h4>
+                    <div className="mobile-card-sub">কোড: {item.code} • {item.type}</div>
+                  </div>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">ডেবিট (৳)</span><span className="val" style={{ color: '#047857' }}>{Number(item.debit || 0).toLocaleString('en-IN')}</span></div>
+                  <div><span className="lbl">ক্রেডিট (৳)</span><span className="val" style={{ color: '#1d4ed8' }}>{Number(item.credit || 0).toLocaleString('en-IN')}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table print-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0 }}>
               <thead>
                 <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
                   <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '0.85rem', fontWeight: 700, width: '110px' }}>কোড (Code)</th>
@@ -654,6 +673,8 @@ export default function AccountingReportsPage() {
                 </tr>
               </tbody>
             </table>
+</div>
+</>
           </div>
 
           {/* Print Signatures */}

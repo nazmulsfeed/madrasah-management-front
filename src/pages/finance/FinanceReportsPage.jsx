@@ -1083,7 +1083,22 @@ export default function FinanceReportsPage() {
                 </div>
 
                 <div className="table-responsive">
-                  <table className="table">
+                  <>
+
+                  <div className="mobile-cards finrep-top-student-cards" style={{ padding: 0 }}>
+                    {(!report.studentWise || report.studentWise.length === 0) ? (
+                      <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো ডেটা নেই</div>
+                    ) : report.studentWise.map((item, idx) => (
+                      <div key={idx} className="mobile-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <h4 className="mobile-card-name">{idx + 1}. {item.student}</h4>
+                          <strong style={{ color: 'var(--success)', flexShrink: 0 }}>৳{item.totalPaid.toLocaleString('en-IN')}</strong>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+<div className="desktop-table-view">
+<table className="table">
                     <thead>
                       <tr>
                         <th style={{ width: '40px' }}>#</th>
@@ -1110,6 +1125,8 @@ export default function FinanceReportsPage() {
                       )}
                     </tbody>
                   </table>
+</div>
+</>
                 </div>
               </div>
             </div>
@@ -1131,7 +1148,26 @@ export default function FinanceReportsPage() {
               </div>
 
               <div className="table-responsive">
-                <table className="table">
+                <>
+
+                <div className="mobile-cards finrep-teacher-cards" style={{ padding: 0 }}>
+                  {(!report.teacherSalary || report.teacherSalary.length === 0) ? (
+                    <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো বেতন প্রদানের রেকর্ড পাওয়া যায়নি</div>
+                  ) : report.teacherSalary.map((item, idx) => (
+                    <div key={idx} className="mobile-card-item">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                        <h4 className="mobile-card-name">{item.teacher}</h4>
+                        <span className="badge badge-secondary" style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>{item.voucherCount || 1} টি ভাউচার</span>
+                      </div>
+                      <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                        <div><span className="lbl">এই মাসে প্রাপ্ত (৳)</span><span className="val" style={{ color: 'var(--primary)' }}>{(item.monthPaid || 0).toLocaleString('en-IN')}</span></div>
+                        <div><span className="lbl">সর্বমোট প্রদানকৃত (৳)</span><span className="val" style={{ color: 'var(--danger)' }}>{(item.totalPaid || 0).toLocaleString('en-IN')}</span></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+<div className="desktop-table-view">
+<table className="table">
                   <thead>
                     <tr>
                       <th>শিক্ষক / কর্মচারী</th>
@@ -1164,6 +1200,8 @@ export default function FinanceReportsPage() {
                     )}
                   </tbody>
                 </table>
+</div>
+</>
               </div>
             </div>
           </div>
@@ -1272,7 +1310,40 @@ export default function FinanceReportsPage() {
             {/* Salary Sheet Table (Interactive on Screen) */}
             <div className="card" style={{ padding: '0px', overflow: 'hidden' }}>
               <div className="table-responsive">
-                <table className="table" style={{ margin: 0 }}>
+                <>
+
+                <div className="mobile-cards finrep-salary-cards" style={{ padding: 0 }}>
+                  {filteredSalarySheet.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো শিক্ষক বা কর্মচারীর তথ্য পাওয়া যায়নি</div>
+                  ) : filteredSalarySheet.map((staff, idx) => (
+                    <div key={staff._id || idx} className="mobile-card-item">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <h4 className="mobile-card-name">{staff.name}</h4>
+                          <div className="mobile-card-sub">{staff.designation || '—'}{staff.phone ? ` • ${staff.phone}` : ''}</div>
+                        </div>
+                        <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: staff.status === 'paid' ? '#dcfce7' : '#fee2e2', color: staff.status === 'paid' ? '#15803d' : '#b91c1c' }}>
+                          {staff.status === 'paid' ? 'পরিশোধিত' : 'বকেয়া'}
+                        </span>
+                      </div>
+                      <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                        <div><span className="lbl">মূল বেতন (৳)</span><span className="val">{staff.baseSalary > 0 ? staff.baseSalary.toLocaleString('en-IN') : 'নির্ধারণ নেই'}</span></div>
+                        <div><span className="lbl">পরিশোধিত (৳)</span><span className="val" style={{ color: '#16a34a' }}>{(staff.paidAmount || 0).toLocaleString('en-IN')}</span></div>
+                        <div><span className="lbl">ভাউচার ও তারিখ</span><span className="val">{staff.voucherNumber ? `#${staff.voucherNumber}${staff.paymentDate ? ` (${formatDateDDMMYYYY(staff.paymentDate)})` : ''}` : '—'}</span></div>
+                      </div>
+                      <div className="mobile-card-actions">
+                        <button className="btn btn-secondary btn-sm" onClick={() => handleOpenSalaryModal(staff)}>বেতন নির্ধারণ</button>
+                        {staff.status === 'unpaid' ? (
+                          <button className="btn btn-primary btn-sm" onClick={() => handlePaySalary(staff)}>বেতন দিন</button>
+                        ) : (
+                          <button className="btn btn-secondary btn-sm" onClick={() => navigate('/expense-vouchers')}>ভাউচার</button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+<div className="desktop-table-view">
+<table className="table" style={{ margin: 0 }}>
                   <thead>
                     <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
                       <th style={{ width: '45px', textAlign: 'center' }}>#</th>
@@ -1402,6 +1473,8 @@ export default function FinanceReportsPage() {
                     )}
                   </tbody>
                 </table>
+</div>
+</>
               </div>
 
               {filteredSalarySheet.length > 0 && (

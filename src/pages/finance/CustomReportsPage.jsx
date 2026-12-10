@@ -198,7 +198,66 @@ export default function CustomReportsPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards custom-report-cards no-print" style={{ padding: 0 }}>
+            {reportData.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো ডেটা পাওয়া যায়নি</div>
+            ) : reportData.map((item, idx) => (
+              <div key={idx} className="mobile-card-item">
+                {reportType === 'journal' && (
+                  <>
+                    <h4 className="mobile-card-name">{item.description || '—'}</h4>
+                    <div className="mobile-card-sub">{new Date(item.date).toLocaleDateString('bn-BD')} • রেফারেন্স: {item.reference || '—'}</div>
+                  </>
+                )}
+                {reportType === 'invoices' && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <h4 className="mobile-card-name">{item.invoiceNumber}</h4>
+                        <div className="mobile-card-sub">{new Date(item.createdAt).toLocaleDateString('bn-BD')} • শিক্ষার্থী আইডি: {item.student?.studentId || '—'}</div>
+                      </div>
+                      <span className={`badge badge-${item.status === 'paid' ? 'success' : 'warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>{item.status}</span>
+                    </div>
+                    <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(1, 1fr)' }}>
+                      <div><span className="lbl">মোট (৳)</span><span className="val">{item.payableTotal?.toLocaleString('en-IN')}</span></div>
+                    </div>
+                  </>
+                )}
+                {reportType === 'payments' && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <h4 className="mobile-card-name">{item.paymentNumber}</h4>
+                        <div className="mobile-card-sub">{new Date(item.createdAt).toLocaleDateString('bn-BD')} • মাধ্যম: {item.method}</div>
+                      </div>
+                      <span className={`badge badge-${item.status === 'success' ? 'success' : 'primary'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>{item.status}</span>
+                    </div>
+                    <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(1, 1fr)' }}>
+                      <div><span className="lbl">পরিমাণ (৳)</span><span className="val">{item.amount?.toLocaleString('en-IN')}</span></div>
+                    </div>
+                  </>
+                )}
+                {reportType === 'expenses' && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <h4 className="mobile-card-name">{item.category?.name || '—'}</h4>
+                        <div className="mobile-card-sub">{new Date(item.date).toLocaleDateString('bn-BD')} • ভাউচার: {item.voucherNumber}</div>
+                      </div>
+                      <span className={`badge badge-${item.status === 'approved' ? 'success' : 'warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>{item.status}</span>
+                    </div>
+                    <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(1, 1fr)' }}>
+                      <div><span className="lbl">পরিমাণ (৳)</span><span className="val">{item.amount?.toLocaleString('en-IN')}</span></div>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               {reportType === 'journal' && (
                 <tr>
@@ -288,6 +347,8 @@ export default function CustomReportsPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
 
           {/* Official Footer Signatures */}
           <div className="print-only">
