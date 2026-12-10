@@ -122,26 +122,45 @@
   --shadow-glow: 0 0 30px rgba(20, 184, 166, 0.15);
 }
 
-/* ── যিন্দেগী Theme — deep teal + mint (inspired by ইসলামী যিন্দেগী app) ── */
+/* ══════════════════════════════════════════════════════════════
+   যিন্দেগী Theme — color code (ইসলামী যিন্দেগী app reference)
+   ──────────────────────────────────────────────────────────────
+   Page background (deep teal)   #0A4F43   --bg-primary
+   Sidebar / topbar (deeper)     #08473A   --bg-sidebar/topbar
+   Mint panel (modules hub)      #D9EFE7
+   Card surface (mint)           #E9F6F0   --bg-card
+   Tile surface (lighter mint)   #EFF8F3
+   Secondary surface             #E1F0E8   --bg-secondary
+   Tertiary / table header       #CDE8DC   --bg-tertiary
+   Input                         #FFFFFF   --bg-input
+   Text on mint (dark)           #0C2B24 / #3D5A50 / #648276
+   Text on deep teal (light)     #F2F8F5 / #BFE0D2 / #93B8A8
+   Border on mint                #A9CDBB   --border-color
+   Border on deep teal           rgba(233,246,240,.22)
+   Accent / icon teal            #0B5A4A – #0B7A63
+   Rule: deep teal = page + chrome only. Every card/panel/table/
+   modal surface is mint with dark text. Light text only sits
+   directly on the deep-teal page or chrome.
+   ══════════════════════════════════════════════════════════════ */
 [data-theme='zindagi'] {
-  --bg-primary: #E7F2EE;
-  --bg-secondary: #F2F8F5;
-  --bg-tertiary: #DCEEE6;
-  --bg-card: #EFF7F3;
-  --bg-card-hover: #FFFFFF;
+  --bg-primary: #0A4F43;
+  --bg-secondary: #E1F0E8;
+  --bg-tertiary: #CDE8DC;
+  --bg-card: #E9F6F0;
+  --bg-card-hover: #F4FBF7;
   --bg-input: #FFFFFF;
-  --bg-sidebar: #0A4A3F;
-  --bg-topbar: #0A4A3F;
-  --bg-hover: #E0EFE8;
+  --bg-sidebar: #08473A;
+  --bg-topbar: #08473A;
+  --bg-hover: #DDEEE6;
 
   --text-primary: #0C2B24;
   --text-secondary: #3D5A50;
   --text-muted: #648276;
   --text-accent: #0A6B57;
 
-  --border-color: #CBE3D8;
+  --border-color: #A9CDBB;
 
-  --shadow-sm: 0 2px 6px rgba(10, 74, 63, 0.08);
+  --shadow-sm: 0 2px 6px rgba(7, 71, 58, 0.10);
   --shadow-md: 0 6px 20px rgba(10, 74, 63, 0.10);
   --shadow-lg: 0 18px 44px rgba(10, 74, 63, 0.14);
   --shadow-glow: 0 0 18px rgba(10, 107, 87, 0.18);
@@ -158,8 +177,8 @@
 }
 
 [data-theme='zindagi'] .sidebar-nav-item.active {
-  background: #E7F2EE;
-  color: #0A4A3F;
+  background: #D3E9DE;
+  color: #07473A;
   border-left-color: #34D399;
 }
 
@@ -170,6 +189,280 @@
 
 [data-theme='zindagi'] .topbar-search input::placeholder {
   color: #93B8A8;
+}
+
+/* Deep-teal page surface: light headings/text outside mint cards */
+[data-theme='zindagi'] .main-content {
+  color: var(--text-primary);
+}
+
+/* Section headings sitting directly on the deep-teal page */
+.section-heading {
+  color: var(--text-primary);
+}
+
+[data-theme='zindagi'] .section-heading {
+  color: #F2F8F5;
+}
+
+[data-theme='zindagi'] .page-title,
+[data-theme='zindagi'] .main-content > h1,
+[data-theme='zindagi'] .main-content > h2,
+[data-theme='zindagi'] .main-content > h3 {
+  color: #F2F8F5;
+}
+
+[data-theme='zindagi'] .card h1,
+[data-theme='zindagi'] .card h2,
+[data-theme='zindagi'] .card h3,
+[data-theme='zindagi'] .card .page-title,
+[data-theme='zindagi'] .modal h1,
+[data-theme='zindagi'] .modal h2,
+[data-theme='zindagi'] .modal h3 {
+  color: var(--text-primary);
+}
+
+/* Mint panel + lighter mint tiles, like the app grid */
+[data-theme='zindagi'] .dashboard-modules-hub {
+  background: #D9EFE7;
+  border-color: rgba(233, 246, 240, 0.35);
+}
+
+[data-theme='zindagi'] .module-tile {
+  background: #EFF8F3;
+  border-color: #C4E2D4;
+}
+
+[data-theme='zindagi'] .module-tile:hover {
+  background: #FFFFFF;
+}
+
+[data-theme='zindagi'] .modules-hub-title {
+  color: #0C2B24;
+}
+
+/* Mint surfaces reset to dark text (light page text must not leak in) */
+[data-theme='zindagi'] .card,
+[data-theme='zindagi'] .stats-card,
+[data-theme='zindagi'] .dashboard-modules-hub,
+[data-theme='zindagi'] .modal,
+[data-theme='zindagi'] .modal-content,
+[data-theme='zindagi'] .table-container,
+[data-theme='zindagi'] .dropdown-menu {
+  color: var(--text-primary);
+}
+
+[data-theme='zindagi'] .card label,
+[data-theme='zindagi'] .modal label {
+  color: var(--text-secondary);
+}
+
+/* Welcome banner: translucent mint panel on deep teal, light text */
+[data-theme='zindagi'] .dashboard-welcome {
+  background: rgba(233, 246, 240, 0.10);
+  border-color: rgba(233, 246, 240, 0.22);
+}
+
+[data-theme='zindagi'] .dashboard-welcome h2 {
+  color: #F2F8F5;
+}
+
+[data-theme='zindagi'] .dashboard-welcome p {
+  color: #BFE0D2;
+}
+
+[data-theme='zindagi'] .card label,
+[data-theme='zindagi'] .modal label,
+[data-theme='zindagi'] .dashboard-modules-hub label {
+  color: var(--text-secondary);
+}
+
+/* Reference-app icon style: big deep-teal line icon, no colored box */
+[data-theme='zindagi'] .module-tile-icon-box {
+  width: 78px;
+  height: 78px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #0B5A4A;
+}
+
+[data-theme='zindagi'] .module-tile-icon-box svg {
+  width: 56px;
+  height: 56px;
+  stroke-width: 1.8;
+}
+
+[data-theme='zindagi'] .module-tile:hover .module-tile-icon-box {
+  background: transparent;
+  transform: scale(1.08);
+}
+
+[data-theme='zindagi'] .module-tile-name {
+  color: #073F34;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+/* ── Palette enforcement: mint surfaces everywhere ──
+   Inline translucent backgrounds (rgba tint over deep teal) made
+   some cards deep-green with dark text. Force card surfaces to
+   the mint card color so text is always readable. */
+[data-theme='zindagi'] .card,
+[data-theme='zindagi'] .stats-card {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color);
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(4, 40, 32, 0.28);
+}
+
+[data-theme='zindagi'] .dashboard-modules-hub {
+  border-radius: 24px;
+  box-shadow: 0 14px 36px rgba(4, 40, 32, 0.30);
+  color: var(--text-primary);
+}
+
+[data-theme='zindagi'] .modal,
+[data-theme='zindagi'] .modal-content,
+[data-theme='zindagi'] .dropdown-menu {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+[data-theme='zindagi'] .table-container {
+  background-color: var(--bg-card);
+  border-radius: 18px;
+}
+
+[data-theme='zindagi'] table th {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+[data-theme='zindagi'] table td {
+  color: var(--text-primary);
+}
+
+/* Muted/secondary text: light on deep page, dark inside mint cards */
+[data-theme='zindagi'] .main-content .text-muted {
+  color: #BFE0D2;
+}
+
+[data-theme='zindagi'] .card .text-muted,
+[data-theme='zindagi'] .stats-card .text-muted,
+[data-theme='zindagi'] .modal .text-muted,
+[data-theme='zindagi'] .dashboard-modules-hub .text-muted,
+[data-theme='zindagi'] .table-container .text-muted {
+  color: var(--text-muted);
+}
+
+/* Inputs stay white with dark text on any surface */
+[data-theme='zindagi'] input,
+[data-theme='zindagi'] select,
+[data-theme='zindagi'] textarea {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+[data-theme='zindagi'] .topbar-search input {
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #F2F8F5;
+  border-color: rgba(233, 246, 240, 0.22);
+}
+
+/* ── Every page: headings/text on deep page vs inside mint surfaces ──
+   No blanket light-text rule: pages with their own light panels keep
+   dark text. Only .page-title / direct-child headings (on deep teal)
+   are light — see rules above. */
+
+[data-theme='zindagi'] .card h1,
+[data-theme='zindagi'] .card h2,
+[data-theme='zindagi'] .card h3,
+[data-theme='zindagi'] .card h4,
+[data-theme='zindagi'] .stats-card h1,
+[data-theme='zindagi'] .stats-card h2,
+[data-theme='zindagi'] .stats-card h3,
+[data-theme='zindagi'] .dashboard-modules-hub h3,
+[data-theme='zindagi'] .modal h1,
+[data-theme='zindagi'] .modal h2,
+[data-theme='zindagi'] .modal h3,
+[data-theme='zindagi'] .table-container h1,
+[data-theme='zindagi'] .table-container h2,
+[data-theme='zindagi'] .table-container h3 {
+  color: var(--text-primary);
+}
+
+[data-theme='zindagi'] .card p,
+[data-theme='zindagi'] .stats-card p,
+[data-theme='zindagi'] .modal p,
+[data-theme='zindagi'] .dashboard-modules-hub p,
+[data-theme='zindagi'] .table-container p {
+  color: var(--text-secondary);
+}
+
+/* Generic containers found across pages: mint surface, dark text */
+[data-theme='zindagi'] .panel,
+[data-theme='zindagi'] .widget,
+[data-theme='zindagi'] .info-card,
+[data-theme='zindagi'] .summary-card,
+[data-theme='zindagi'] .section-card,
+[data-theme='zindagi'] .form-section,
+[data-theme='zindagi'] .filter-bar,
+[data-theme='zindagi'] .toolbar,
+[data-theme='zindagi'] .empty-state,
+[data-theme='zindagi'] .column-checkbox-card,
+[data-theme='zindagi'] .format-choice-card {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+[data-theme='zindagi'] .column-checkbox-card.checked,
+[data-theme='zindagi'] .format-choice-card.selected {
+  background-color: var(--bg-tertiary);
+}
+
+/* Tabs / ghost buttons: light on deep page, dark inside mint cards */
+[data-theme='zindagi'] .main-content .btn-ghost,
+[data-theme='zindagi'] .main-content .tab-btn {
+  color: #EAF6F1;
+}
+
+[data-theme='zindagi'] .card .btn-ghost,
+[data-theme='zindagi'] .card .tab-btn,
+[data-theme='zindagi'] .modal .btn-ghost,
+[data-theme='zindagi'] .dashboard-modules-hub .btn-ghost {
+  color: var(--text-primary);
+}
+
+[data-theme='zindagi'] .quick-action-btn {
+  color: #F2F8F5;
+  border-color: rgba(233, 246, 240, 0.25);
+}
+
+[data-theme='zindagi'] .badge-muted {
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+/* Login page (before login): mint card on deep teal */
+[data-theme='zindagi'] .page-subtitle,
+[data-theme='zindagi'] .page-header p,
+[data-theme='zindagi'] .page-header .text-muted,
+[data-theme='zindagi'] .page-description {
+  color: #BFE0D2;
+}
+
+[data-theme='zindagi'] .card .page-subtitle,
+[data-theme='zindagi'] .card .page-header p {
+  color: var(--text-muted);
+}
+
+[data-theme='zindagi'] .login-card,
+[data-theme='zindagi'] .login-form-card {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
 }
 
 /* ── Reset & Base ── */
@@ -236,7 +529,7 @@ img {
 h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   line-height: 1.3;
-  color: var(--text-primary);
+  color: inherit;
 }
 
 h1 { font-size: 2rem; }
@@ -2947,6 +3240,7 @@ input, select, textarea, button, .form-input, .form-select, .btn {
   position: relative;
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   min-height: 138px;
+  aspect-ratio: 1 / 1;
   user-select: none;
 }
 
@@ -3020,8 +3314,9 @@ input, select, textarea, button, .form-input, .form-select, .btn {
 }
 
 .module-tile-name {
-  font-size: 0.97rem;
-  font-weight: 700;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
   color: var(--text-primary);
   line-height: 1.35;
 }
@@ -3039,12 +3334,17 @@ input, select, textarea, button, .form-input, .form-select, .btn {
   }
   .modules-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 12px;
   }
   .module-tile {
-    padding: 16px 6px 12px;
-    min-height: 118px;
+    padding: 10px 4px;
+    min-height: 0;
     border-radius: 16px;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .module-tile-top {
+    margin-bottom: 6px;
   }
   .module-tile-icon-box {
     width: 50px;
@@ -3056,7 +3356,23 @@ input, select, textarea, button, .form-input, .form-select, .btn {
     height: 27px;
   }
   .module-tile-name {
-    font-size: 0.82rem;
+    font-size: 0.88rem;
+    line-height: 1.25;
+  }
+  /* Zindagi big icon must shrink on mobile so the name stays visible */
+  [data-theme='zindagi'] .module-tile-icon-box {
+    width: 52px;
+    height: 42px;
+  }
+  [data-theme='zindagi'] .module-tile-icon-box svg {
+    width: 40px;
+    height: 40px;
+  }
+  .module-tile-top {
+    margin-bottom: 2px;
+  }
+  [data-theme='zindagi'] .module-tile-name {
+    font-size: 0.9rem;
   }
   .module-tile-group {
     font-size: 0.66rem;

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Users, GraduationCap, Shield, Eye, EyeOff, Sun, Moon, Download, Bell, BellOff, ArrowLeft } from 'lucide-react';
+import { BookOpen, Users, GraduationCap, Shield, Eye, EyeOff, Sun, Moon, Leaf, Download, Bell, BellOff, ArrowLeft } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import api from '../../api/axios';
 import {
@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [isHomeworkPublic, setIsHomeworkPublic] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'zindagi');
 
   // Handle theme changes
   useEffect(() => {
@@ -25,9 +25,16 @@ export default function LoginPage() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  // Theme cycle: light → zindagi (যিন্দেগী) → dark → light …
   const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+    setTheme(prev => (prev === 'light' ? 'zindagi' : prev === 'zindagi' ? 'dark' : 'light'));
   };
+  const themeTitle =
+    theme === 'light'
+      ? 'থিম: লাইট — যিন্দেগী থিমে যেতে ক্লিক করুন'
+      : theme === 'zindagi'
+        ? 'থিম: যিন্দেগী — ডার্ক থিমে যেতে ক্লিক করুন'
+        : 'থিম: ডার্ক — লাইট থিমে যেতে ক্লিক করুন';
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -241,11 +248,11 @@ export default function LoginPage() {
             cursor: 'pointer',
             transition: 'all 0.2s',
           }}
-          title="থিম পরিবর্তন করুন"
+          title={themeTitle}
           onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'}
           onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)'}
         >
-          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          {theme === 'light' ? <Leaf size={20} /> : theme === 'zindagi' ? <Moon size={20} /> : <Sun size={20} />}
         </button>
       </div>
       {/* বাম পাশ — Hero */}

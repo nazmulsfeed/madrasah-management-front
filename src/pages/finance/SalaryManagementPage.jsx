@@ -790,7 +790,7 @@ export default function SalaryManagementPage() {
         <div>
           <div className="flex items-center gap-8 mb-4">
             <h1 className="page-title flex-center gap-8" style={{ fontSize: '1.65rem', fontWeight: 800 }}>
-              <CreditCard className="text-primary" size={28} /> শিক্ষক ও স্টাফ বেতন ব্যবস্থাপনা (Payroll)
+              <CreditCard className="text-primary" size={28} /> শিক্ষক-স্টাফ বেতন ব্যবস্থাপনা
             </h1>
           </div>
           <p className="page-subtitle">প্রতিষ্ঠানের শিক্ষক ও স্টাফদের বেতন নির্ধারণ, হাজিরা ও অগ্রিম সমন্বয়, ভাতা এবং অফিশিয়াল পে-স্লিপ</p>

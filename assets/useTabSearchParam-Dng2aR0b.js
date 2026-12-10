@@ -1,0 +1,1 @@
+import{z as i,r as b}from"./index-CGWZoc66.js";function P(a,c){const[n,s]=i(),r=n.get("tab"),o=c.includes(r)?r:a,m=b.useCallback(t=>{s(u=>{const e=new URLSearchParams(u);return t===a?e.delete("tab"):e.set("tab",t),e})},[a,s]);return[o,m]}export{P as u};

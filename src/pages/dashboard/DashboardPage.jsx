@@ -41,6 +41,24 @@ export default function DashboardPage() {
   const { myPermissions } = usePermissions();
   const [activeCategory, setActiveCategory] = useState('all');
 
+  // Restore dashboard scroll position when returning via Back
+  useEffect(() => {
+    const saved = Number(sessionStorage.getItem('dashboard-scroll') || 0);
+    if (!saved) return;
+    const t = setTimeout(() => {
+      const el = document.querySelector('.main-content');
+      if (el) el.scrollTop = saved;
+      window.scrollTo(0, saved);
+    }, 60);
+    return () => clearTimeout(t);
+  }, [loading]);
+
+  const openModule = (path) => {
+    const el = document.querySelector('.main-content');
+    sessionStorage.setItem('dashboard-scroll', String(el?.scrollTop || window.scrollY || 0));
+    navigate(path);
+  };
+
   const visibleGroups = useMemo(() => {
     return getVisibleNavigation(user, myPermissions);
   }, [user, myPermissions]);
@@ -184,7 +202,7 @@ export default function DashboardPage() {
                   key={mod.path}
                   className="module-tile"
                   style={{ '--tile-color': mod.color || '#0d9488' }}
-                  onClick={() => navigate(mod.path)}
+                  onClick={() => openModule(mod.path)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(mod.path); } }}
@@ -198,7 +216,6 @@ export default function DashboardPage() {
                   </div>
                   <div className="module-tile-info">
                     <span className="module-tile-name">{mod.label}</span>
-                    <span className="module-tile-group">{mod.groupName}</span>
                   </div>
                 </div>
               );
@@ -331,7 +348,7 @@ export default function DashboardPage() {
       {/* Finance Specific Section (Only for Admins and Accountants) */}
       {['super_admin', 'co_super_admin', 'admin', 'accountant', 'principal'].includes(user?.userType) && (
         <>
-          <h3 style={{ marginTop: '32px', marginBottom: '16px', fontSize: '1.25rem', color: 'var(--text)' }}>আর্থিক ওভারভিউ (Finance Summary)</h3>
+          <h3 className="section-heading" style={{ marginTop: '32px', marginBottom: '16px', fontSize: '1.25rem' }}>আর্থিক ওভারভিউ</h3>
           
           <div className="grid grid-3 mb-16">
             <div className="stats-card animate-slide-up" style={{ borderLeft: '4px solid var(--success)' }}>

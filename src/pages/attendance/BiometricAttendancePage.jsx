@@ -434,7 +434,7 @@ export default function BiometricAttendancePage() {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700 }}>ZKTeco বায়োমেট্রিক ও ডিভাইস সিঙ্ক হাব</h1>
+                <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700 }}>বায়োমেট্রিক সিস্টেম ও ডিভাইস সিঙ্ক হাব</h1>
                 <span style={{
                   background: 'rgba(16, 185, 129, 0.2)',
                   color: '#34d399',

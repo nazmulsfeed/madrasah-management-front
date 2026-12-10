@@ -60,7 +60,7 @@ export default function FinancialYearPage() {
         <div>
           <h1 className="page-title flex-center gap-8">
             <Calendar className="text-primary" size={28} />
-            Financial Year ও Year Closing
+            অর্থবছর ও বছর সমাপনী
           </h1>
           <p className="page-subtitle">অর্থবছর পরিচালনা এবং হিসাব ক্লোজিং</p>
         </div>

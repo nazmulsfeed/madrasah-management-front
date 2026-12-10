@@ -770,7 +770,7 @@ export default function FinanceReportsPage() {
             }}
           >
             <FileSpreadsheet size={18} />
-            মাসিক শিক্ষক ও স্টাফ বেতন শিট (Payroll)
+            মাসিক শিক্ষক ও স্টাফ বেতন শিট
             {salarySheetData?.stats?.unpaidCount > 0 && (
               <span style={{
                 background: '#ef4444', color: '#fff', fontSize: '0.72rem',
@@ -1179,7 +1179,7 @@ export default function FinanceReportsPage() {
                   <CreditCard size={18} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#134e4a' }}>উন্নত বেতন ব্যবস্থাপনা ও পে-রোল (Payroll)</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#134e4a' }}>উন্নত বেতন ব্যবস্থাপনা</div>
                   <div style={{ fontSize: '0.78rem', color: '#0f766e' }}>ভাতা, অনুপস্থিতি ও অগ্রিম সমন্বয়, বাল্ক পেমেন্ট এবং অফিশিয়াল পে-স্লিপ প্রিন্ট করার জন্য মূল পেজে যান</div>
                 </div>
               </div>

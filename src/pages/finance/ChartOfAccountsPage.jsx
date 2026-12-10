@@ -304,7 +304,7 @@ export default function ChartOfAccountsPage() {
       <div className="page-header" style={{ marginBottom: '22px' }}>
         <div>
           <h1 className="page-title flex-center gap-8" style={{ fontSize: '1.65rem', fontWeight: 800 }}>
-            <Layers className="text-primary" size={28} /> চার্ট অব একাউন্টস (Chart of Accounts)
+            <Layers className="text-primary" size={28} /> হিসাবের তালিকা
           </h1>
           <p className="page-subtitle">প্রতিষ্ঠানের সকল সম্পদ, দায়, মূলধন, আয় ও ব্যয়ের হিসাব লেজার হেড পরিচালনা করুন</p>
         </div>

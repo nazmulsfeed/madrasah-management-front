@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { BookOpen, FileText, Calendar, ShieldAlert, Search, Sun, Moon, Download, Bell, BellOff, X, ArrowLeft } from 'lucide-react';
+import { BookOpen, FileText, Calendar, ShieldAlert, Search, Sun, Moon, Leaf, Download, Bell, BellOff, X, ArrowLeft } from 'lucide-react';
 import api from '../../api/axios';
 import { SECTION_OPTIONS, MAKTAB_SUB_BRANCHES, isMaktabName } from '../../utils/constants';
 import { formatDateDDMMYYYY } from '../../utils/helpers';
@@ -172,10 +172,10 @@ export default function PublicHomeworkPage() {
     setShowInstallBtn(false);
   };
 
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'zindagi');
 
   const toggleTheme = () => {
-    setTheme(current => current === 'dark' ? 'light' : 'dark');
+    setTheme(current => (current === 'light' ? 'zindagi' : current === 'zindagi' ? 'dark' : 'light'));
   };
 
   useEffect(() => {
@@ -388,9 +388,9 @@ export default function PublicHomeworkPage() {
                 background: 'var(--bg-card)', color: 'var(--text-primary)',
                 border: '1px solid var(--border-color)'
               }}
-              title={theme === 'dark' ? 'লাইট মোড' : 'ডার্ক মোড'}
+              title={theme === 'light' ? 'থিম: লাইট — যিন্দেগী থিমে যেতে ক্লিক করুন' : theme === 'zindagi' ? 'থিম: যিন্দেগী — ডার্ক থিমে যেতে ক্লিক করুন' : 'থিম: ডার্ক — লাইট থিমে যেতে ক্লিক করুন'}
             >
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+              {theme === 'light' ? <Leaf size={20} /> : theme === 'zindagi' ? <Moon size={20} /> : <Sun size={20} />}
             </button>
             {showInstallBtn && (
               <button

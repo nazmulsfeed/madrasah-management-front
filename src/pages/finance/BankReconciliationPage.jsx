@@ -44,7 +44,7 @@ export default function BankReconciliationPage() {
         <div>
           <h1 className="page-title flex-center gap-8">
             <Briefcase className="text-primary" size={28} />
-            ব্যাংক Reconciliation
+            ব্যাংক মিলকরণ
           </h1>
           <p className="page-subtitle">ব্যাংকের স্টেটমেন্টের সাথে পেন্ডিং চেক/ট্রানজেকশন মেলানো</p>
         </div>
@@ -71,7 +71,7 @@ export default function BankReconciliationPage() {
                 <th>তারিখ</th>
                 <th>ধরন</th>
                 <th className="text-right">পরিমাণ</th>
-                <th className="text-center">অ্যাকশন (Reconcile)</th>
+                <th className="text-center">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody>

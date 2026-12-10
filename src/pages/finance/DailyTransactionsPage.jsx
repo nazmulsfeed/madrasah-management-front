@@ -862,7 +862,7 @@ export default function DailyTransactionsPage() {
       <div className="print-only" style={{ marginBottom: '16px', position: 'relative' }}>
         <img src="/images/madrasah_logo.png" alt="Watermark" className="print-watermark" />
         <MadrasahLetterhead
-          documentTitle="দৈনিক ক্যাশবুক ও নগদ লেনদেন বিবরণী (Daily Cash Book)"
+          documentTitle="দৈনিক লেনদেন বিবরণী"
           metaLeft={<>সময়সীমা: <strong>{formatDateDDMMYYYY(filters.startDate)} হতে {formatDateDDMMYYYY(filters.endDate)}</strong></>}
           metaRight={<>মোট লেনদেন: <strong>{filteredTransactions.length} টি</strong></>}
         />
