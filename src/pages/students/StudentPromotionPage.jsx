@@ -731,7 +731,67 @@ export default function StudentPromotionPage() {
               </div>
             ) : (
               <>
-                <div className="table-wrapper">
+
+                <div className="mobile-cards promotion-mobile-cards">
+                  <button
+                    type="button" className="btn btn-secondary btn-sm"
+                    onClick={() => handleSelectAll(filteredCandidates)}
+                    style={{ marginBottom: '12px' }}
+                  >
+                    {filteredCandidates.every(c => selectedIds.includes(c.studentId)) ? 'সব বাতিল করুন' : 'সবাইকে নির্বাচন করুন'}
+                  </button>
+                  {filteredCandidates.map((c) => {
+                    const isSelected = selectedIds.includes(c.studentId);
+                    return (
+                      <div key={c.studentId} className="mobile-card-item" style={{ opacity: isSelected ? 1 : 0.65, ...(isSelected ? { border: '1.5px solid var(--primary-500)' } : {}) }}>
+                        <div className="mobile-card-top">
+                          <input
+                            type="checkbox" checked={isSelected}
+                            onChange={() => handleToggleSelect(c.studentId)}
+                            style={{ width: '18px', height: '18px', marginTop: '4px', cursor: 'pointer', flexShrink: 0 }}
+                          />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                              <h4 className="mobile-card-name">{c.name}</h4>
+                              {c.avgPercentage !== null ? (
+                                <span style={{
+                                  fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', flexShrink: 0,
+                                  color: c.avgPercentage >= 33 ? 'var(--success)' : 'var(--danger)',
+                                  background: c.avgPercentage >= 33 ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)',
+                                }}>
+                                  {c.avgPercentage}% {c.avgPercentage >= 33 ? 'উত্তীর্ণ' : 'ফেইল'}
+                                </span>
+                              ) : (
+                                <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '999px', background: 'var(--bg-tertiary)', color: 'var(--text-muted)', flexShrink: 0 }}>কোনো নম্বর নেই</span>
+                              )}
+                            </div>
+                            <div className="mobile-card-sub">
+                              {c.department ? `${c.department} • ` : ''}{c.residentialStatus === 'residential' ? 'আবাসিক' : 'অনাবাসিক'}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                          <div><span className="lbl">ভর্তি নম্বর</span><span className="val">{c.admissionNumber}</span></div>
+                          <div><span className="lbl">বর্তমান রোল</span><span className="val">{c.rollNumber}</span></div>
+                          <div>
+                            <span className="lbl">{actionType === 'promote' ? 'নতুন রোল' : 'সমাপনী স্ট্যাটাস'}</span>
+                            {actionType === 'promote' ? (
+                              <input
+                                type="text" className="form-input form-input-sm"
+                                value={customRolls[c.studentId] || ''} disabled={!isSelected}
+                                onChange={(e) => setCustomRolls({ ...customRolls, [c.studentId]: e.target.value })}
+                                style={{ height: '32px', fontSize: '0.85rem', width: '100%', textAlign: 'center', boxSizing: 'border-box' }}
+                              />
+                            ) : (
+                              <span className="val">🎓 সমাপনী স্নাতক</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="desktop-table-view table-wrapper">
                   <table className="table">
                     <thead>
                       <tr>

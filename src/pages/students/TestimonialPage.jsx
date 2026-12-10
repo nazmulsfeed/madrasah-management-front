@@ -460,7 +460,61 @@ export default function TestimonialPage() {
           <span className="tc-count-badge">{bn(filteredStudents.length)} জন</span>
         </div>
 
-        <div className="tc-table-scroll">
+
+        <div className="mobile-cards cert-mobile-cards">
+          {isLoading ? (
+            <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>শিক্ষার্থী তালিকা লোড হচ্ছে...</div>
+          ) : isError ? (
+            <div style={{ textAlign: 'center', padding: '24px', color: '#e11d48', fontSize: '0.85rem' }}>তথ্য লোড করতে সমস্যা হয়েছে</div>
+          ) : filteredStudents.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো শিক্ষার্থী পাওয়া যায়নি</div>
+          ) : filteredStudents.map((s) => {
+            const isTaken = Boolean(s.testimonial?.isTaken);
+            return (
+              <div
+                key={s._id} className="mobile-card-item"
+                onClick={() => setSelectedStudentId(s._id)}
+                style={selectedStudentId === s._id ? { border: '1.5px solid var(--primary-500)', cursor: 'pointer' } : { cursor: 'pointer' }}
+              >
+                <div className="mobile-card-top">
+                  <div className="mobile-card-avatar">
+                    {s.photo ? <img src={s.photo} alt={s.name} onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : <User size={24} strokeWidth={1.75} color="var(--primary)" />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <h4 className="mobile-card-name">{s.name || '—'}</h4>
+                      <span style={{
+                        fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', flexShrink: 0,
+                        background: isTaken ? 'rgba(16,185,129,0.14)' : 'var(--bg-tertiary)',
+                        color: isTaken ? '#047857' : 'var(--text-muted)',
+                      }}>{isTaken ? 'গৃহীত' : 'নেওয়া হয়নি'}</span>
+                    </div>
+                    <div className="mobile-card-sub">আইডি: <strong style={{ color: 'var(--primary-600)' }}>{s.studentId}</strong> • পিতা: {s.fatherName || '—'}</div>
+                  </div>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">শ্রেণি</span><span className="val">{s.className || '—'}</span></div>
+                  <div><span className="lbl">রোল</span><span className="val">{s.rollNumber ? bn(s.rollNumber) : '—'}</span></div>
+                  <div><span className="lbl">গ্রহণের তারিখ</span><span className="val" style={{ fontSize: '0.72rem' }}>{isTaken ? fmtDateTime(s.testimonial?.takenAt) : '—'}</span></div>
+                </div>
+                <div className="mobile-card-actions" onClick={(e) => e.stopPropagation()}>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => handleGenerateCert(s)}>
+                    📜 প্রত্যয়নপত্র তৈরি করুন
+                  </button>
+                  <label className={`tc-taken-label ${isTaken ? 'is-taken' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.8rem' }}>
+                    <input
+                      type="checkbox" checked={isTaken} disabled={isToggling}
+                      onChange={(e) => handleToggleTaken(s, e.target.checked)}
+                      style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                    />
+                    <span>{isTaken ? 'গৃহীত' : 'নেওয়া হয়নি'}</span>
+                  </label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="desktop-table-view tc-table-scroll">
           <table className="tc-table">
             <thead>
               <tr>
