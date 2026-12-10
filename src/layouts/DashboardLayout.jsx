@@ -7,6 +7,7 @@ import {
   LogOut,
   Moon,
   Sun,
+  Leaf,
   ChevronLeft,
   Menu,
   Building2,
@@ -40,9 +41,16 @@ export default function DashboardLayout() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  // Theme cycle: light → zindagi (যিন্দেগী) → dark → light …
   const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+    setTheme(prev => (prev === 'light' ? 'zindagi' : prev === 'zindagi' ? 'dark' : 'light'));
   };
+  const themeTitle =
+    theme === 'light'
+      ? 'থিম: লাইট — যিন্দেগী থিমে যেতে ক্লিক করুন'
+      : theme === 'zindagi'
+        ? 'থিম: যিন্দেগী — ডার্ক থিমে যেতে ক্লিক করুন'
+        : 'থিম: ডার্ক — লাইট থিমে যেতে ক্লিক করুন';
 
   // Fetch latest user info on layout mount to sync updates (e.g. Institution Name)
   useEffect(() => {
@@ -353,8 +361,8 @@ export default function DashboardLayout() {
           </button>
 
           {/* সিস্টেম লাইটিং / থিম টগল বাটন */}
-          <button className="topbar-icon-btn" onClick={toggleTheme} title="থিম পরিবর্তন করুন">
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          <button className="topbar-icon-btn" onClick={toggleTheme} title={themeTitle}>
+            {theme === 'light' ? <Leaf size={20} /> : theme === 'zindagi' ? <Moon size={20} /> : <Sun size={20} />}
           </button>
 
           <NotificationDropdown />
