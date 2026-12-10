@@ -74,7 +74,25 @@ export default function BudgetManagementPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards budget-mobile-cards" style={{ padding: 0 }}>
+            {budgets.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো বাজেট পাওয়া যায়নি</div>
+            ) : budgets.map((b) => (
+              <div key={b._id} className="mobile-card-item">
+                <div>
+                  <h4 className="mobile-card-name">{b.category}</h4>
+                  <div className="mobile-card-sub">অর্থবছর: {b.fiscalYear}</div>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(1, 1fr)' }}>
+                  <div><span className="lbl">বাজেটের পরিমাণ (৳)</span><span className="val">{b.amount.toLocaleString('en-IN')}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>অর্থবছর</th>
@@ -103,6 +121,8 @@ export default function BudgetManagementPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       )}
 

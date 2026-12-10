@@ -603,7 +603,48 @@ export default function JournalLedgerPage() {
           </div>
         ) : (
           <div className="table-responsive">
-            <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+            <>
+
+          <div className="mobile-cards journal-mobile-cards no-print" style={{ padding: 0 }}>
+            {filteredJournals.map((journal) => {
+              const entries = Array.isArray(journal.entries) ? journal.entries : [];
+              const journalId = journal._id || journal.id;
+              const source = journal.sourceDetails;
+              return (
+                <div key={journalId} className="mobile-card-item">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h4 className="mobile-card-name">{journal.reference || '—'}</h4>
+                      <div className="mobile-card-sub">
+                        {formatDateDDMMYYYY(journal.date)} • {new Date(journal.date).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}
+                        {journal.description ? ` • ${journal.description}` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {entries.map((entry, idx) => (
+                      <div key={idx} className="mobile-info-grid" style={{ gridTemplateColumns: '2fr 1fr 1fr' }}>
+                        <div>
+                          <span className="lbl">হিসাব খাত</span>
+                          <span className="val">{Number(entry.credit) > 0 ? '↳ ' : ''}{entry.accountDetails?.name || 'অজানা হিসাব খাত'}{entry.accountDetails?.code ? ` (${entry.accountDetails.code})` : ''}</span>
+                        </div>
+                        <div><span className="lbl">ডেবিট (৳)</span><span className="val" style={{ color: '#15803d' }}>{Number(entry.debit) > 0 ? Number(entry.debit).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '—'}</span></div>
+                        <div><span className="lbl">ক্রেডিট (৳)</span><span className="val" style={{ color: '#b91c1c' }}>{Number(entry.credit) > 0 ? Number(entry.credit).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '—'}</span></div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mobile-card-actions">
+                    {source && (
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSelectedSlipJournal(journal)}>রসিদ স্লিপ দেখুন</button>
+                    )}
+                    <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={() => handleDeleteJournal(journalId, journal.reference)} style={{ flex: '0 0 auto' }}>মুছুন</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+<div className="desktop-table-view">
+<table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0', color: '#475569', textAlign: 'left' }}>
                   <th style={{ width: '120px', padding: '12px 16px' }}>তারিখ</th>
@@ -898,6 +939,8 @@ export default function JournalLedgerPage() {
                 </tr>
               </tfoot>
             </table>
+</div>
+</>
           </div>
         )}
       </div>

@@ -82,7 +82,33 @@ export default function FinancialYearPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards finyear-mobile-cards" style={{ padding: 0 }}>
+            {years.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো অর্থবছর পাওয়া যায়নি</div>
+            ) : years.map((y) => (
+              <div key={y._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <h4 className="mobile-card-name">{y.yearName}{y.isCurrent ? ' (বর্তমান)' : ''}</h4>
+                  <span className={`badge ${y.status === 'active' ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {y.status === 'active' ? 'চলমান' : 'বন্ধ'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">শুরুর তারিখ</span><span className="val">{new Date(y.startDate).toLocaleDateString('bn-BD')}</span></div>
+                  <div><span className="lbl">শেষের তারিখ</span><span className="val">{new Date(y.endDate).toLocaleDateString('bn-BD')}</span></div>
+                </div>
+                {y.status === 'active' && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-danger btn-sm" onClick={() => handleCloseYear(y._id)}>অর্থবছর বন্ধ করুন</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>অর্থবছর</th>
@@ -124,6 +150,8 @@ export default function FinancialYearPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       )}
 

@@ -128,7 +128,40 @@ export default function AuditLogsPage() {
           </div>
         ) : (
           <div className="table-responsive">
-            <table className="table">
+            <>
+
+          <div className="mobile-cards audit-mobile-cards" style={{ padding: 0 }}>
+            {logs.map((log) => (
+              <div key={log._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{log.description}</h4>
+                    <div className="mobile-card-sub">
+                      {log.user?.firstName || 'System'} {log.user?.lastName || ''}{log.user?.username ? ` (@${log.user.username})` : ''} • {log.module}
+                    </div>
+                  </div>
+                  <span className={`badge ${log.action === 'approve' ? 'badge-success' : log.action === 'reject' || log.action === 'delete' ? 'badge-danger' : log.action === 'verify' ? 'badge-warning' : log.action === 'create' ? 'badge-active' : 'badge-info'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {log.action.toUpperCase()}
+                  </span>
+                </div>
+                <div className="mobile-card-sub" style={{ marginTop: 0 }}>
+                  {new Date(log.createdAt).toLocaleDateString('bn-BD')} • {new Date(log.createdAt).toLocaleTimeString('bn-BD')}
+                </div>
+                {log.previousData && (
+                  <div className="text-xs text-muted font-mono" style={{ maxHeight: '60px', overflowY: 'auto', wordBreak: 'break-all' }}>
+                    <strong>পূর্বের তথ্য:</strong> {JSON.stringify(log.previousData)}
+                  </div>
+                )}
+                {log.currentData && (
+                  <div className="text-xs text-muted font-mono" style={{ maxHeight: '60px', overflowY: 'auto', wordBreak: 'break-all' }}>
+                    <strong>বর্তমান তথ্য:</strong> {JSON.stringify(log.currentData)}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
               <thead>
                 <tr>
                   <th style={{ width: '150px' }}>তারিখ ও সময়</th>
@@ -177,6 +210,8 @@ export default function AuditLogsPage() {
                 ))}
               </tbody>
             </table>
+</div>
+</>
           </div>
         )}
       </div>
