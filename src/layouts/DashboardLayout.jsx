@@ -157,7 +157,35 @@ export default function DashboardLayout() {
       <aside className={`sidebar ${!sidebarOpen ? 'collapsed' : ''} ${mobileOpen ? 'open' : ''}`}>
         <div className="sidebar-brand" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div className="sidebar-brand-logo">م</div>
+            <div
+              className="sidebar-brand-logo"
+              role="button"
+              tabIndex={0}
+              title="প্রতিষ্ঠানের লোগো যোগ/পরিবর্তন করতে সেটিংসে যান"
+              aria-label="প্রতিষ্ঠানের লোগো যোগ/পরিবর্তন করতে সেটিংসে যান"
+              style={{ cursor: 'pointer', overflow: 'hidden', padding: 0 }}
+              onClick={() => { navigate('/settings?section=institution'); setMobileOpen(false); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/settings'); setMobileOpen(false); } }}
+            >
+              {user?.institution?.logo ? (
+                <img
+                  src={user.institution.logo}
+                  alt={user?.institution?.name || 'প্রতিষ্ঠানের লোগো'}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    const fallback = e.currentTarget.parentElement?.querySelector('.brand-logo-fallback');
+                    if (fallback) fallback.style.display = 'flex';
+                  }}
+                />
+              ) : null}
+              <span
+                className="brand-logo-fallback"
+                style={{ display: user?.institution?.logo ? 'none' : 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
+              >
+                م
+              </span>
+            </div>
             <div className="sidebar-brand-text">
               <div className="sidebar-brand-name">মাদ্রাসা ERP</div>
               <div className="sidebar-brand-sub">ম্যানেজমেন্ট সিস্টেম</div>

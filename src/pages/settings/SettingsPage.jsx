@@ -24,7 +24,7 @@ import MadrasahBlankLetterheadModal from '../../components/common/MadrasahBlankL
 
 export default function SettingsPage() {
   const { user, updateProfile, updatePassword, isLoading } = useAuthStore();
-  const [activeSection, setActiveSection] = useState('profile');
+  const [activeSection, setActiveSection] = useState(() => new URLSearchParams(window.location.search).get('section') || 'profile');
   const [isLetterheadModalOpen, setIsLetterheadModalOpen] = useState(false);
 
   // Profile Form State
@@ -44,6 +44,7 @@ export default function SettingsPage() {
     address: user?.institution?.address || '',
     website: user?.institution?.website || '',
     registrationNumber: user?.institution?.registrationNumber || '',
+    logo: user?.institution?.logo || '',
   });
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function SettingsPage() {
         address: user.institution.address || prev.address,
         website: user.institution.website || prev.website,
         registrationNumber: user.institution.registrationNumber || prev.registrationNumber,
+        logo: user.institution.logo !== undefined ? user.institution.logo : prev.logo,
       }));
     }
   }, [user?.institution]);
@@ -87,6 +89,7 @@ export default function SettingsPage() {
 
   // Photo Crop/Resize Modal State
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+  const [cropTarget, setCropTarget] = useState('profile'); // 'profile' | 'logo'
   const [rawImageSrc, setRawImageSrc] = useState(null);
   const [cropZoom, setCropZoom] = useState(1);
   const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 });
@@ -123,6 +126,7 @@ export default function SettingsPage() {
   // Handle Image Selection and open interactive crop/resize modal
   const handlePhotoSelect = (file) => {
     if (!file) return;
+    setCropTarget('profile');
     if (file.size > 15 * 1024 * 1024) {
       setProfileAlert({ type: 'error', message: 'ছবির আকার ১৫ মেগাবাইটের বেশি হতে পারবে না' });
       return;
@@ -174,7 +178,11 @@ export default function SettingsPage() {
 
       // High quality JPEG (keeps sharp details while only taking ~40-70KB)
       const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-      setProfileData(prev => ({ ...prev, photo: croppedDataUrl }));
+      if (cropTarget === 'logo') {
+        setInstData(prev => ({ ...prev, logo: croppedDataUrl }));
+      } else {
+        setProfileData(prev => ({ ...prev, photo: croppedDataUrl }));
+      }
       setIsCropModalOpen(false);
       setRawImageSrc(null);
     };
@@ -214,20 +222,43 @@ export default function SettingsPage() {
     }
   };
 
+
+  // Institution logo upload (separate from user profile photo) — same crop/resize modal as profile photo
+  const handleLogoSelect = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setInstAlert({ type: 'error', message: 'শুধুমাত্র ছবি (image) ফাইল আপলোড করা যাবে' });
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setInstAlert({ type: 'error', message: 'ছবির আকার ১৫ মেগাবাইটের বেশি হতে পারবে না' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setCropTarget('logo');
+      setRawImageSrc(event.target.result);
+      setCropZoom(1);
+      setCropOffset({ x: 0, y: 0 });
+      setIsCropModalOpen(true);
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Handle Institution Update Submit
   const handleInstSubmit = async (e) => {
     e.preventDefault();
     setInstAlert(null);
     setIsActionLoading(true);
 
-    if (!instData.name.trim()) {
-      setInstAlert({ type: 'error', message: 'প্রতিষ্ঠানের নাম প্রদান করা আবশ্যক' });
-      setIsActionLoading(false);
-      return;
-    }
-
     try {
-      const res = await api.patch('/users/institution/update', instData);
+      // All text fields optional: send only filled ones so logo-only save works
+      const payload = { logo: instData.logo || '' };
+      ['name', 'branchName', 'registrationNumber', 'email', 'phone', 'website', 'address'].forEach((key) => {
+        const value = typeof instData[key] === 'string' ? instData[key].trim() : instData[key];
+        if (value) payload[key] = value;
+      });
+      const res = await api.patch('/users/institution/update', payload);
       setInstAlert({ type: 'success', message: 'প্রতিষ্ঠানের তথ্য সফলভাবে আপডেট করা হয়েছে' });
       
       // Update local authStore state
@@ -610,6 +641,36 @@ export default function SettingsPage() {
 
               <form onSubmit={handleInstSubmit}>
                 <div className="grid grid-2" style={{ gap: '20px' }}>
+                  <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                    <label className="form-label">প্রতিষ্ঠানের লোগো (সাইডবারে দেখাবে)</label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                      <div style={{ width: '56px', height: '56px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, var(--primary-600), var(--primary-800))', color: '#fff', fontSize: '1.5rem', fontWeight: 800 }}>
+                        {instData.logo ? (
+                          <img src={instData.logo} alt="প্রতিষ্ঠানের লোগো" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                        ) : 'م'}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <label className="btn btn-secondary btn-sm" style={{ cursor: isSuperOrAdmin ? 'pointer' : 'not-allowed', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          <Upload size={14} /> লোগো আপলোড করুন
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={!isSuperOrAdmin}
+                            style={{ display: 'none' }}
+                            onChange={(e) => { handleLogoSelect(e.target.files?.[0]); e.target.value = ''; }}
+                          />
+                        </label>
+                        {instData.logo && (
+                          <button type="button" className="btn btn-ghost btn-sm" disabled={!isSuperOrAdmin} onClick={() => setInstData({ ...instData, logo: '' })}>
+                            লোগো মুছুন
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <small className="text-muted" style={{ display: 'block', marginTop: '6px', fontSize: '0.8rem' }}>
+                      * এই লোগো শুধু সাইডবারের উপরের বাক্সে দেখাবে — আপনার প্রোফাইল ছবির সাথে এর কোনো সম্পর্ক নেই। ছবি বাছাই করলে প্রোফাইল ছবির মতোই ক্রপ/রিসাইজ করে নিতে পারবেন। বাকি সব ফিল্ড ঐচ্ছিক — শুধু লোগো দিয়েও "সংরক্ষণ করুন" ক্লিক করে সেভ করা যাবে।
+                    </small>
+                  </div>
                   <div className="form-group">
                     <label className="form-label">প্রতিষ্ঠানের নাম</label>
                     <input 
