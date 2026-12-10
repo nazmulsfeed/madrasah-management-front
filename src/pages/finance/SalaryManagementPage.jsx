@@ -967,7 +967,63 @@ export default function SalaryManagementPage() {
             </p>
           </div>
         ) : (
-          <div className="table-responsive">
+
+          <>
+          <div className="mobile-cards salary-mobile-cards">
+            {filteredRecords.map((rec) => {
+              const base = Number(rec.baseSalary) || 0;
+              const allow = Number(rec.totalAllowance) || 0;
+              const ded = Number(rec.totalDeduction) || 0;
+              const net = Number(rec.netSalary) || 0;
+              const paid = Number(rec.paidAmount) || 0;
+              return (
+                <div key={rec._id} className="mobile-card-item">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h4 className="mobile-card-name">{rec.staffName}</h4>
+                      <div className="mobile-card-sub">
+                        {rec.designation}{rec.phone ? ` • ${rec.phone}` : ''}{rec.isDraft ? ' • ড্রাফট' : ''}
+                      </div>
+                    </div>
+                    {rec.status === 'paid' ? (
+                      <span className="badge badge-success" style={{ fontSize: '0.72rem', flexShrink: 0 }}>পরিশোধিত</span>
+                    ) : rec.status === 'partial' ? (
+                      <span className="badge badge-warning" style={{ fontSize: '0.72rem', flexShrink: 0 }}>আংশিক</span>
+                    ) : (
+                      <span className="badge badge-danger" style={{ fontSize: '0.72rem', flexShrink: 0 }}>বকেয়া</span>
+                    )}
+                  </div>
+                  <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                    <div><span className="lbl">মূল বেতন</span><span className="val">৳{base.toLocaleString('en-IN')}</span></div>
+                    <div><span className="lbl">ভাতা (+)</span><span className="val" style={{ color: 'var(--success)' }}>+৳{allow.toLocaleString('en-IN')}</span></div>
+                    <div><span className="lbl">কর্তন (-)</span><span className="val" style={{ color: 'var(--danger)' }}>-৳{ded.toLocaleString('en-IN')}</span></div>
+                    <div><span className="lbl">নিট প্রদেয়</span><span className="val" style={{ color: '#0d9488' }}>৳{net.toLocaleString('en-IN')}</span></div>
+                    <div><span className="lbl">পরিশোধিত</span><span className="val">৳{paid.toLocaleString('en-IN')}</span></div>
+                    <div><span className="lbl">বকেয়া</span><span className="val" style={{ color: net - paid > 0 ? 'var(--danger)' : 'var(--success)' }}>৳{(net - paid).toLocaleString('en-IN')}</span></div>
+                  </div>
+                  {(allow > 0 || ded > 0 || rec.paymentDate) && (
+                    <div className="mobile-card-sub" style={{ marginTop: 0 }}>
+                      {allow > 0 && `ভাড়া: ৳${Number(rec.houseRent || 0)} | বোনাস: ৳${Number(rec.festivalBonus || 0)} `}
+                      {ded > 0 && `অনুপস্থিত: ${rec.absentDays} দিন (৳${Number(rec.absentDeduction || 0)})${Number(rec.advanceDeduction) > 0 ? ` | অগ্রিম: ৳${Number(rec.advanceDeduction)}` : ''} `}
+                      {rec.paymentDate && `পরিশোধের তারিখ: ${formatDateDDMMYYYY(rec.paymentDate)}`}
+                    </div>
+                  )}
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-secondary btn-sm" onClick={() => handleOpenEdit(rec)} disabled={rec.status === 'paid'}>
+                      <Edit3 size={14} /> এডিট
+                    </button>
+                    <button className="btn btn-primary btn-sm" onClick={() => handleOpenPay(rec)} disabled={rec.status === 'paid'}>
+                      পরিশোধ
+                    </button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => handleOpenPayslip(rec)}>
+                      <FileText size={14} /> রশিদ
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="desktop-table-view table-responsive">
             <table className="table">
               <thead>
                 <tr>
@@ -1119,6 +1175,7 @@ export default function SalaryManagementPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
