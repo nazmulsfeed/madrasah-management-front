@@ -655,7 +655,42 @@ export default function HifzResultsWorkspace({ embedded = false }) {
 
         {viewMode === 'merit' ? (
           <div className="table-responsive" style={{ border: '1px solid #94a3b8', borderRadius: '8px', overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem', minWidth: '820px' }}>
+            <>
+
+          <div className="mobile-cards hifz-merit-cards" style={{ padding: 0 }}>
+            {loading ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>মেধা তালিকা লোড হচ্ছে...</div>
+            ) : meritSortedRows.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>এই শাখা ও উপ-শাখায় কোনো সক্রিয় শিক্ষার্থী পাওয়া যায়নি।</div>
+            ) : meritSortedRows.map((row, idx) => (
+              <div key={row.studentId} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{row.name}</h4>
+                    <div className="mobile-card-sub">আইডি: {row.studentCode}{row.rollNumber ? ` • রোল: ${toBnNumber(row.rollNumber)}` : ''} • পড়ার পরিমান: {row.readingAmount || '—'}</div>
+                  </div>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
+                    {row.liveRank ? formatRankLabel(row.liveRank, true) : '—'}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {schema.columns.map((c) => {
+                    const v = row.marks?.[c.key];
+                    return (
+                      <span key={c.key} className="badge badge-info" style={{ fontSize: '0.75rem', padding: '3px 8px' }}>
+                        {c.label}: {v !== '' && v !== null && v !== undefined ? toBnNumber(v) : '—'} / {toBnNumber(c.max)}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(1, 1fr)' }}>
+                  <div><span className="lbl">সর্বমোট</span><span className="val" style={{ color: '#065f46' }}>{row.hasAnyMark ? `${toBnNumber(row.liveTotal)} / ${toBnNumber(schema.totalMax)}` : '—'}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem', minWidth: '820px' }}>
               <thead>
                 <tr style={{ background: '#e2e8f0', color: '#0f172a' }}>
                   <th rowSpan={2} style={{ border: '1px solid #94a3b8', padding: '8px 6px', textAlign: 'center', width: '52px' }}>ক্রমিক</th>
@@ -755,10 +790,60 @@ export default function HifzResultsWorkspace({ embedded = false }) {
                 )}
               </tbody>
             </table>
+</div>
+</>
           </div>
         ) : (
         <div className="table-responsive" style={{ border: '1px solid #94a3b8', borderRadius: '8px', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', minWidth: '820px' }}>
+          <>
+
+        <div className="mobile-cards hifz-entry-cards" style={{ padding: 0 }}>
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>তালিকা লোড হচ্ছে...</div>
+          ) : computedRows.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>এই শাখা ও উপ-শাখায় কোনো সক্রিয় শিক্ষার্থী পাওয়া যায়নি।</div>
+          ) : computedRows.map((row, idx) => (
+            <div key={row.studentId} className="mobile-card-item">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                <div style={{ minWidth: 0 }}>
+                  <h4 className="mobile-card-name">{row.name}</h4>
+                  <div className="mobile-card-sub">আইডি: {row.studentCode}{row.rollNumber ? ` • রোল: ${toBnNumber(row.rollNumber)}` : ''}</div>
+                </div>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}>
+                  তারতীব: {row.liveRank ? toBnNumber(row.liveRank) : '—'}
+                </span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block', marginBottom: '4px' }}>পড়ার পরিমান</span>
+                <input
+                  type="text" className="form-input"
+                  value={row.readingAmount || ''}
+                  onChange={(e) => handleReadingAmountChange(row.studentId, e.target.value)}
+                  placeholder="যেমন: ১-৩০"
+                  style={{ width: '100%', textAlign: 'center', marginBottom: 0, boxSizing: 'border-box' }}
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+                {schema.columns.map((c) => (
+                  <div key={c.key}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block', marginBottom: '4px' }}>{c.label} (পূর্ণমান {toBnNumber(c.max)})</span>
+                    <input
+                      type="number" min={0} max={c.max} className="form-input"
+                      value={row.marks?.[c.key] ?? ''}
+                      onChange={(e) => handleMarkChange(row.studentId, c.key, c.max, e.target.value)}
+                      style={{ width: '100%', textAlign: 'center', marginBottom: 0, boxSizing: 'border-box', fontWeight: 600 }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(1, 1fr)' }}>
+                <div><span className="lbl">মোট (পূর্ণমান {toBnNumber(schema.totalMax)})</span><span className="val" style={{ color: '#065f46' }}>{row.hasAnyMark ? toBnNumber(row.liveTotal) : '—'}</span></div>
+              </div>
+            </div>
+          ))}
+        </div>
+<div className="desktop-table-view">
+<table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem', minWidth: '820px' }}>
             <thead>
               <tr style={{ background: '#e2e8f0', color: '#0f172a' }}>
                 <th rowSpan={2} style={{ border: '1px solid #94a3b8', padding: '6px', textAlign: 'center', width: '48px' }}>ক্রমিক</th>
@@ -840,6 +925,8 @@ export default function HifzResultsWorkspace({ embedded = false }) {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
         )}
       </div>

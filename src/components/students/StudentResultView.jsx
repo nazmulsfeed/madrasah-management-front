@@ -236,7 +236,28 @@ export default function StudentResultView({ studentId }) {
               {/* Subject Breakdown Table (হুবহু রেফারেন্স বিষয়ের কলাম অনুযায়ী) */}
               <div className="card" style={{ padding: 0, overflow: 'hidden', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
                 <div className="table-responsive">
-                  <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                  <>
+
+                  <div className="mobile-cards student-hifz-result-cards" style={{ padding: '12px' }}>
+                    {activeHifzResult.subjects.map((sub, idx) => (
+                      <div key={sub.key} className="mobile-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <h4 className="mobile-card-name">{sub.subjectName}</h4>
+                          <strong style={{ color: '#059669', flexShrink: 0 }}>
+                            {sub.marksObtained !== '' ? toBnNum(sub.marksObtained) : '—'} / {toBnNum(sub.totalMarks)}
+                          </strong>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="mobile-card-item" style={{ fontWeight: 800 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                        <span>সর্বমোট</span>
+                        <strong style={{ color: '#059669' }}>{toBnNum(activeHifzResult.totalObtained)} / {toBnNum(activeHifzResult.totalMax)}</strong>
+                      </div>
+                    </div>
+                  </div>
+<div className="desktop-table-view">
+<table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                     <thead>
                       <tr style={{ background: 'var(--bg-secondary, #f1f5f9)', borderBottom: '1px solid var(--border-color)' }}>
                         <th style={{ padding: '10px 14px', width: '50px', textAlign: 'center' }}>নং</th>
@@ -265,6 +286,8 @@ export default function StudentResultView({ studentId }) {
                       </tr>
                     </tfoot>
                   </table>
+</div>
+</>
                 </div>
               </div>
             </div>
@@ -483,7 +506,30 @@ export default function StudentResultView({ studentId }) {
                 </div>
 
                 <div className="table-responsive">
-                  <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                  <>
+
+                  <div className="mobile-cards student-exam-result-cards" style={{ padding: '12px' }}>
+                    {(!activeExamResult.subjects || activeExamResult.subjects.length === 0) ? (
+                      <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>এই পরীক্ষার জন্য এখনও বিষয়ভিত্তিক নম্বর এন্ট্রি করা হয়নি</div>
+                    ) : activeExamResult.subjects.map((sub, idx) => (
+                      <div key={sub.markId || idx} className="mobile-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <h4 className="mobile-card-name">{sub.subjectName}</h4>
+                            {sub.subjectCode && <div className="mobile-card-sub">কোড: {sub.subjectCode}</div>}
+                          </div>
+                          <span className={`badge ${getGradeBadgeClass(sub.grade)}`} style={{ fontSize: '0.72rem', padding: '2px 8px', flexShrink: 0 }}>{sub.grade}</span>
+                        </div>
+                        <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                          <div><span className="lbl">প্রাপ্ত নম্বর</span><span className="val">{sub.marksObtained}</span></div>
+                          <div><span className="lbl">পূর্ণমান</span><span className="val">{sub.totalMarks}</span></div>
+                          <div><span className="lbl">শতকরা হার</span><span className="val">{sub.percentage}%</span></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+<div className="desktop-table-view">
+<table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                     <thead>
                       <tr style={{ background: 'var(--bg-secondary, #f1f5f9)', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
                         <th style={{ padding: '10px 14px', width: '45px', textAlign: 'center' }}>নং</th>
@@ -559,6 +605,8 @@ export default function StudentResultView({ studentId }) {
                       </tfoot>
                     )}
                   </table>
+</div>
+</>
                 </div>
               </div>
             </div>
