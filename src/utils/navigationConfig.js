@@ -23,7 +23,6 @@ import {
   Clock,
   BarChart2,
   Filter,
-  Database,
   Shield,
   Star,
   Bell,
@@ -122,7 +121,6 @@ export const RAW_MENU_GROUPS = [
       { path: '/financial-years', label: 'অর্থবছর', icon: Hourglass, color: '#64748b' },
       { path: '/finance/reports', label: 'আর্থিক রিপোর্ট', icon: BarChart2, color: '#2563eb' },
       { path: '/finance/custom-reports', label: 'কাস্টম রিপোর্ট', icon: SlidersHorizontal, color: '#0d9488' },
-      { path: '/finance/backup-restore', label: 'ব্যাকআপ ও রিস্টোর', icon: Database, color: '#475569' },
       { path: '/finance/audit-logs', label: 'অডিট লগ', icon: FileSearch, color: '#64748b' },
     ],
   },
@@ -252,7 +250,6 @@ export function getVisibleNavigation(user, permissions = {}) {
         '/qurbani-skins',
         '/finance/reports',
         '/finance/custom-reports',
-        '/finance/backup-restore',
         '/finance/audit-logs',
       ];
 
@@ -294,7 +291,7 @@ export function getVisibleNavigation(user, permissions = {}) {
       if (isSuperAdminOnly) {
         items = [
           ...items,
-          { path: '/biometric-attendance', label: 'ZKTeco বায়োমেট্রিক সিস্টেম', icon: Fingerprint, color: '#10b981' },
+          { path: '/biometric-attendance', label: 'বায়োমেট্রিক সিস্টেম', icon: Fingerprint, color: '#10b981' },
         ];
       }
       if (isSuperOrAdmin) {

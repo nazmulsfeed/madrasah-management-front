@@ -64,7 +64,6 @@ const AdvanceManagementPage = lazy(() => import('./pages/finance/AdvanceManageme
 const RefundManagementPage = lazy(() => import('./pages/finance/RefundManagementPage'));
 const SalaryManagementPage = lazy(() => import('./pages/finance/SalaryManagementPage'));
 const CustomReportsPage = lazy(() => import('./pages/finance/CustomReportsPage'));
-const BackupRestorePage = lazy(() => import('./pages/finance/BackupRestorePage'));
 const MadrasahFundsPage = lazy(() => import('./pages/finance/MadrasahFundsPage'));
 const QurbaniSkinsPage = lazy(() => import('./pages/finance/QurbaniSkinsPage'));
 const ManualFeeChecklistPage = lazy(() => import('./pages/finance/ManualFeeChecklistPage'));
@@ -158,7 +157,6 @@ export default function App() {
               <Route path="/salary" element={<RoleRoute><SalaryManagementPage /></RoleRoute>} />
               <Route path="/payroll" element={<RoleRoute><SalaryManagementPage /></RoleRoute>} />
               <Route path="/finance/custom-reports" element={<RoleRoute><CustomReportsPage /></RoleRoute>} />
-              <Route path="/finance/backup-restore" element={<RoleRoute><BackupRestorePage /></RoleRoute>} />
               <Route path="/madrasah-funds" element={<RoleRoute><MadrasahFundsPage /></RoleRoute>} />
               <Route path="/qurbani-skins" element={<RoleRoute><QurbaniSkinsPage /></RoleRoute>} />
               <Route path="/manual-fee-checklist" element={<RoleRoute><ManualFeeChecklistPage /></RoleRoute>} />

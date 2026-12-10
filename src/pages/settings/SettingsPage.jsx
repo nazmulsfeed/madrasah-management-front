@@ -71,9 +71,6 @@ export default function SettingsPage() {
   // Modals visibility state
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
-  const [isRestoreConfirmOpen, setIsRestoreConfirmOpen] = useState(false);
-  const [pendingRestoreFile, setPendingRestoreFile] = useState(null);
-  const [pendingRestoreInputRef, setPendingRestoreInputRef] = useState(null);
 
   // Modal Inputs State
   const [resetConfirmPassword, setResetConfirmPassword] = useState('');
@@ -86,7 +83,6 @@ export default function SettingsPage() {
   const [profileAlert, setProfileAlert] = useState(null);
   const [instAlert, setInstAlert] = useState(null);
   const [passwordAlert, setPasswordAlert] = useState(null);
-  const [backupAlert, setBackupAlert] = useState(null);
   const [resetAlert, setResetAlert] = useState(null);
 
   // Photo Crop/Resize Modal State
@@ -119,7 +115,7 @@ export default function SettingsPage() {
     { key: 'appearance', label: 'ডিজাইন ও থিম', icon: Palette },
     { key: 'notifications', label: 'নোটিফিকেশন', icon: Bell },
     { key: 'security', label: 'নিরাপত্তা ও পাসওয়ার্ড', icon: Shield },
-    ...(isSuperOrAdmin ? [{ key: 'backup', label: 'ব্যাকআপ ও ডেটা', icon: Database }] : []),
+    ...(isSuperOrAdmin ? [{ key: 'data-reset', label: 'ডেটা রিসেট', icon: Database }] : []),
   ];
 
   const sections = allSections;
@@ -313,87 +309,6 @@ export default function SettingsPage() {
       setIsActionLoading(false);
     }
   };
-
-  // Handle DB Backup
-  const handleBackup = async () => {
-    setBackupAlert(null);
-    setIsActionLoading(true);
-    try {
-      const response = await api.get('/users/db/backup', { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'madrasah_backup.json');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setBackupAlert({ type: 'success', message: 'ডাটাবেজ ব্যাকআপ সফলভাবে ডাউনলোড করা হয়েছে' });
-    } catch (err) {
-      setBackupAlert({ type: 'error', message: 'ডাটাবেজ ব্যাকআপ ব্যর্থ হয়েছে' });
-    } finally {
-      setIsActionLoading(false);
-    }
-  };
-
-  // Handle DB Restore — ফাইল সিলেক্ট হলে কাস্টম কনফার্ম মডাল দেখাই
-  const handleRestore = (e) => {
-    const inputElement = e.target;
-    const file = inputElement.files[0];
-    if (!file) return;
-    setPendingRestoreFile(file);
-    setPendingRestoreInputRef(inputElement);
-    setIsRestoreConfirmOpen(true);
-  };
-
-  // রিস্টোর কনফার্ম হলে এই ফাংশন চলবে
-  const doRestore = async () => {
-    setIsRestoreConfirmOpen(false);
-    const file = pendingRestoreFile;
-    const inputElement = pendingRestoreInputRef;
-    if (!file) return;
-
-    setBackupAlert(null);
-    setIsActionLoading(true);
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const backupData = JSON.parse(event.target.result);
-        const res = await api.post('/users/db/restore', backupData);
-        if (res.data.success) {
-          setBackupAlert({ type: 'success', message: 'ডাটাবেজ ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!' });
-        } else {
-          setBackupAlert({ type: 'error', message: res.data.message || 'রিস্টোর ব্যর্থ হয়েছে' });
-        }
-      } catch (err) {
-        console.error('Restore error:', err);
-        const errorMsg = err.response?.data?.message || err.message || 'অজানা ত্রুটি';
-        setBackupAlert({ type: 'error', message: `রিস্টোর ব্যর্থ হয়েছে: ${errorMsg}` });
-      } finally {
-        setIsActionLoading(false);
-        if (inputElement) inputElement.value = '';
-        setPendingRestoreFile(null);
-        setPendingRestoreInputRef(null);
-      }
-    };
-
-    reader.onerror = () => {
-      setBackupAlert({ type: 'error', message: 'ফাইল পড়তে সমস্যা হয়েছে' });
-      setIsActionLoading(false);
-      if (inputElement) inputElement.value = '';
-    };
-
-    reader.readAsText(file);
-  };
-
-  // রিস্টোর বাতিল
-  const cancelRestore = () => {
-    setIsRestoreConfirmOpen(false);
-    if (pendingRestoreInputRef) pendingRestoreInputRef.value = '';
-    setPendingRestoreFile(null);
-    setPendingRestoreInputRef(null);
-  };
-
 
   // Handle DB Reset (Modal Submit)
   const handleResetSubmit = async (e) => {
@@ -960,24 +875,10 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* 6. BACKUP & SYSTEM DATA (ONLY SUPER ADMIN) */}
-          {activeSection === 'backup' && (
+          {/* 6. DATA RESET (ONLY SUPER ADMIN) */}
+          {activeSection === 'data-reset' && (
             <div>
-              <h2 style={{ fontSize: '1.25rem', marginBottom: '24px' }}>ব্যাকআপ ও ডেটা</h2>
-
-              {backupAlert && (
-                <div style={{
-                  padding: '12px 16px',
-                  borderRadius: '6px',
-                  marginBottom: '20px',
-                  backgroundColor: backupAlert.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                  color: backupAlert.type === 'success' ? '#10b981' : '#ef4444',
-                  border: backupAlert.type === 'success' ? '1px solid #10b981' : '1px solid #ef4444',
-                  fontSize: '0.9rem'
-                }}>
-                  {backupAlert.message}
-                </div>
-              )}
+              <h2 style={{ fontSize: '1.25rem', marginBottom: '24px' }}>ডেটা রিসেট</h2>
 
               {resetAlert && (
                 <div style={{
@@ -993,57 +894,6 @@ export default function SettingsPage() {
                 </div>
               )}
               
-              <div className="card" style={{ background: 'var(--bg-secondary)', marginBottom: '20px' }}>
-                <div className="flex-between">
-                  <div>
-                    <div className="font-semibold">সম্পূর্ণ ডাটাবেজ ব্যাকআপ</div>
-                    <div className="text-sm text-muted mt-4">ডাটাবেজের সব কালেকশন একটি JSON ফাইল আকারে ডাউনলোড করুন।</div>
-                  </div>
-                  <button 
-                    className="btn btn-primary"
-                    onClick={handleBackup}
-                    disabled={isActionLoading || !isSuperAdmin}
-                    style={{ opacity: !isSuperAdmin ? 0.5 : 1, cursor: !isSuperAdmin ? 'not-allowed' : 'pointer' }}
-                  >
-                    {isActionLoading ? 'ডাউনলোড হচ্ছে...' : 'ব্যাকআপ ডাউনলোড করুন'}
-                  </button>
-                </div>
-              </div>
-
-              <div className="card" style={{ background: 'var(--bg-secondary)', marginBottom: '20px' }}>
-                <div className="flex-between">
-                  <div>
-                    <div className="font-semibold">ডাটাবেজ রিস্টোর করুন</div>
-                    <div className="text-sm text-muted mt-4">পূর্বে ডাউনলোড করা JSON ব্যাকআপ ফাইলটি আপলোড করে ডাটাবেজ রিস্টোর করুন।</div>
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <input 
-                      type="file" 
-                      accept=".json" 
-                      onChange={handleRestore}
-                      onClick={(e) => { e.target.value = null }}
-                      disabled={isActionLoading || !isSuperAdmin}
-                      style={{ display: 'none' }}
-                      id="db-restore-file-input"
-                    />
-                    <label 
-                      htmlFor="db-restore-file-input"
-                      className="btn btn-secondary"
-                      style={{ 
-                        opacity: !isSuperAdmin ? 0.5 : 1, 
-                        cursor: !isSuperAdmin || isActionLoading ? 'not-allowed' : 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: 0
-                      }}
-                    >
-                      {isActionLoading ? 'রিস্টোর হচ্ছে...' : 'রিস্টোর করুন'}
-                    </label>
-                  </div>
-                </div>
-              </div>
-
               <div className="card" style={{ background: 'var(--bg-secondary)', marginBottom: '20px' }}>
                 <div className="flex-between" style={{ flexWrap: 'wrap', gap: '16px' }}>
                   <div style={{ flex: 1 }}>
@@ -1197,54 +1047,6 @@ export default function SettingsPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================== */}
-      {/* MODAL 3: RESTORE CONFIRMATION MODAL */}
-      {/* ======================================================== */}
-      {isRestoreConfirmOpen && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-          backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
-          display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 100000
-        }}>
-          <div className="card animate-scale-up" style={{ width: '460px', padding: '28px', position: 'relative' }}>
-            <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>⚠️</div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '10px' }}>
-                ডাটাবেজ রিস্টোর করবেন?
-              </h3>
-              <p style={{ fontSize: '0.88rem', color: '#94a3b8', lineHeight: 1.6 }}>
-                ব্যাকআপ ফাইলের ডেটা দিয়ে ডাটাবেজ আপডেট করা হবে। 
-                <br/>একই আইডি থাকলে ডেটা <strong style={{ color: '#10b981' }}>রিপ্লেস/আপডেট</strong> হবে, নতুন ডেটা যোগ হবে এবং আগের কোনো ডেটা ডিলিট হবে না।
-              </p>
-              {pendingRestoreFile && (
-                <div style={{ marginTop: '12px', padding: '8px 12px', background: 'rgba(100,116,139,0.15)', borderRadius: '6px', fontSize: '0.82rem', color: '#94a3b8' }}>
-                  📄 {pendingRestoreFile.name}
-                </div>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={cancelRestore}
-                disabled={isActionLoading}
-              >
-                বাতিল
-              </button>
-              <button
-                type="button"
-                className="btn"
-                style={{ background: 'var(--danger)', color: '#fff', minWidth: '140px' }}
-                onClick={doRestore}
-                disabled={isActionLoading}
-              >
-                {isActionLoading ? 'রিস্টোর হচ্ছে...' : 'হ্যাঁ, রিস্টোর করুন'}
-              </button>
-            </div>
           </div>
         </div>
       )}
