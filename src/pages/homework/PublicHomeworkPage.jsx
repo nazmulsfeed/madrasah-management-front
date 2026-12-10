@@ -172,7 +172,7 @@ export default function PublicHomeworkPage() {
     setShowInstallBtn(false);
   };
 
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'zindagi');
+  const [theme, setTheme] = useState('zindagi') // যিন্দেগী থিমই কঠোরভাবে ডিফল্ট — সেভ করা পুরনো থিম উপেক্ষা করা হয়;
 
   const toggleTheme = () => {
     setTheme(current => (current === 'light' ? 'zindagi' : current === 'zindagi' ? 'dark' : 'light'));

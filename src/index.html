@@ -5,6 +5,13 @@
     <link rel="icon" type="image/png" href="/favicon.png?v=3" />
     <link rel="apple-touch-icon" href="/icon-192.png?v=3" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script id="strict-zindagi-default">
+      // যিন্দেগী থিম কঠোরভাবে ডিফল্ট: প্রতিবার লোডে সব পেজে এই থিমই থাকবে
+      try {
+        document.documentElement.setAttribute('data-theme', 'zindagi');
+        localStorage.setItem('theme', 'zindagi');
+      } catch (e) {}
+    </script>
     <meta name="description" content="আন্-নূর ইসলামিক একাডেমি — সম্পূর্ণ প্রতিষ্ঠান পরিচালনা সমাধান" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

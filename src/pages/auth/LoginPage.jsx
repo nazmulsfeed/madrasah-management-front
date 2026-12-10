@@ -37,7 +37,7 @@ export default function LoginPage() {
     const timer = setInterval(() => setBannerIndex(i => (i + 1) % bannerImages.length), 4000);
     return () => clearInterval(timer);
   }, [bannerImages.length]);
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'zindagi');
+  const [theme, setTheme] = useState('zindagi') // যিন্দেগী থিমই কঠোরভাবে ডিফল্ট — সেভ করা পুরনো থিম উপেক্ষা করা হয়;
 
   // Handle theme changes
   useEffect(() => {

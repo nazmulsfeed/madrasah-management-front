@@ -31,7 +31,7 @@ export default function DashboardLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'zindagi');
+  const [theme, setTheme] = useState('zindagi') // যিন্দেগী থিমই কঠোরভাবে ডিফল্ট — সেভ করা পুরনো থিম উপেক্ষা করা হয়;
   const { myPermissions } = usePermissions();
 
 
