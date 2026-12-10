@@ -1095,7 +1095,38 @@ export default function StudentDetailPage() {
                 })()}
 
                 {/* Table */}
-                <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+
+                <div className="mobile-cards detail-attendance-cards" style={{ padding: 0 }}>
+                  {attendanceRecords.map((r, idx) => {
+                    const statusConfig = {
+                      present: { label: 'উপস্থিত', bg: 'rgba(16,185,129,0.12)', color: '#059669' },
+                      absent: { label: 'অনুপস্থিত', bg: 'rgba(239,68,68,0.12)', color: '#dc2626' },
+                      late: { label: 'বিলম্ব', bg: 'rgba(245,158,11,0.12)', color: '#d97706' },
+                      leave: { label: 'ছুটি', bg: 'rgba(59,130,246,0.12)', color: '#2563eb' },
+                      half_day: { label: 'হাফ ডে', bg: 'rgba(234,179,8,0.12)', color: '#ca8a04' },
+                      holiday: { label: 'ছুটির দিন', bg: 'rgba(107,114,128,0.12)', color: '#6b7280' }
+                    };
+                    const cfg = statusConfig[r.status] || { label: r.status, bg: 'var(--bg-tertiary)', color: 'var(--text-secondary)' };
+                    return (
+                      <div key={r._id || idx} className="mobile-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                          <h4 className="mobile-card-name">{formatDateDDMMYYYY(r.date)}</h4>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 10px', borderRadius: '999px', background: cfg.bg, color: cfg.color, flexShrink: 0 }}>{cfg.label}</span>
+                        </div>
+                        <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                          <div><span className="lbl">প্রবেশ (In Time)</span><span className="val">{r.inTime || '—'}</span></div>
+                          <div><span className="lbl">প্রস্থান (Out Time)</span><span className="val">{r.outTime || '—'}</span></div>
+                        </div>
+                        {(r.remarks || r.markedBy) && (
+                          <div className="mobile-card-sub" style={{ marginTop: 0 }}>
+                            {r.remarks || `রেকর্ডকারী: ${r.markedBy.fullName || r.markedBy.firstName || ''}`}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="desktop-table-view" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
                   <table className="table" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '550px' }}>
                     <thead>
                       <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
@@ -1230,7 +1261,29 @@ export default function StudentDetailPage() {
                 <p className="text-muted text-sm mt-4">এই শিক্ষার্থীর জন্য এখনও কোনো ফি ধার্য করা হয়নি।</p>
               </div>
             ) : (
-              <div className="table-container" style={{ border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden' }}>
+
+              <>
+              <div className="mobile-cards detail-fees-cards" style={{ padding: 0 }}>
+                {feesInvoices.map((inv) => (
+                  <div key={inv._id} className="mobile-card-item">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <h4 className="mobile-card-name">{inv.title}</h4>
+                        <div className="mobile-card-sub">{inv.invoiceNumber} • {inv.feeCategory} • {formatDateDDMMYYYY(inv.issueDate)}</div>
+                      </div>
+                      <span className={`badge ${inv.status === 'paid' ? 'badge-active' : inv.status === 'partial' ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                        {inv.status === 'paid' ? 'পরিশোধিত' : inv.status === 'partial' ? 'আংশিক' : 'বকেয়া'}
+                      </span>
+                    </div>
+                    <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                      <div><span className="lbl">প্রদেয় (৳)</span><span className="val">{inv.payableTotal?.toFixed(2)}</span></div>
+                      <div><span className="lbl">পরিশোধিত (৳)</span><span className="val" style={{ color: 'var(--success)' }}>{inv.paidTotal?.toFixed(2)}</span></div>
+                      <div><span className="lbl">বকেয়া (৳)</span><span className="val" style={{ color: inv.balance > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>{inv.balance?.toFixed(2)}</span></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="desktop-table-view table-container" style={{ border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden' }}>
                 <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                   <thead>
                     <tr style={{ background: 'var(--table-header-bg, #f1f5f9)', borderBottom: '1px solid var(--border-color)' }}>
@@ -1267,6 +1320,7 @@ export default function StudentDetailPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         )}
