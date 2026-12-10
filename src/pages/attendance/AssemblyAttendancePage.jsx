@@ -1427,6 +1427,80 @@ export default function AssemblyAttendancePage() {
         </div>
       ) : (
         <div className="card table-responsive" style={{ padding: 0 }}>
+          {/* মোবাইল কার্ড ভিউ (< 768px) */}
+          <div className="mobile-cards assembly-mobile-cards">
+            {filteredRecords.length > 0 ? groupedRecords.map((group) => {
+              const isMultiGroup = selectedClass === 'all' && groupedRecords.length > 1;
+              return (
+                <Fragment key={`mobile-group-${group.className}`}>
+                  {isMultiGroup && (
+                    <div style={{ margin: '4px 0 10px', padding: '10px 12px', borderRadius: '12px', background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+                        শ্রেণি / বিভাগ: {group.className} <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>মোট {group.records.length} জন</span>
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '4px 0 8px' }}>
+                        উপস্থিত: {group.records.filter(r => r.status === 'present').length}, অনুপস্থিত: {group.records.filter(r => r.status === 'absent').length}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button type="button" className="btn btn-sm" onClick={() => handleMarkGroup(group.className, 'present')} style={{ flex: 1, background: 'rgba(22,163,74,0.12)', color: '#16a34a', border: '1px solid rgba(22,163,74,0.35)', fontWeight: 700 }}>সবাই উপস্থিত</button>
+                        <button type="button" className="btn btn-sm" onClick={() => handleMarkGroup(group.className, 'absent')} style={{ flex: 1, background: 'rgba(220,38,38,0.1)', color: '#dc2626', border: '1px solid rgba(220,38,38,0.35)', fontWeight: 700 }}>সবাই অনুপস্থিত</button>
+                      </div>
+                    </div>
+                  )}
+                  {group.records.map((r) => {
+                    const badge = r.status === 'present'
+                      ? { label: 'উপস্থিত', bg: 'rgba(16,185,129,0.14)', color: '#047857' }
+                      : r.status === 'absent'
+                      ? { label: 'অনুপস্থিত', bg: 'rgba(239,68,68,0.12)', color: '#b91c1c' }
+                      : { label: 'অপেক্ষমান', bg: 'var(--bg-tertiary)', color: 'var(--text-muted)' };
+                    const btn = (active, color) => ({
+                      flex: 1, padding: '9px 2px', fontSize: '0.8rem', fontWeight: 600,
+                      border: 'none', cursor: 'pointer',
+                      background: active ? color : 'transparent',
+                      color: active ? '#fff' : 'var(--text-secondary)',
+                    });
+                    return (
+                      <div key={r.studentId} className="mobile-card-item">
+                        <div className="mobile-card-top">
+                          <div className="mobile-card-avatar" style={{ fontWeight: 800, color: 'var(--primary)', fontFamily: 'monospace' }}>
+                            {r.rollNumber || '—'}
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                              <h4 className="mobile-card-name">{r.studentName}</h4>
+                              <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: badge.bg, color: badge.color, whiteSpace: 'nowrap', flexShrink: 0 }}>{badge.label}</span>
+                            </div>
+                            <div className="mobile-card-sub">পিতা: {r.fatherName || '—'}{r.department ? ` • ${r.department}` : ''}</div>
+                          </div>
+                        </div>
+                        <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                          <div><span className="lbl">রোল</span><span className="val">{r.rollNumber || '—'}</span></div>
+                          <div><span className="lbl">আইডি</span><span className="val">{r.studentCode || '—'}</span></div>
+                          <div><span className="lbl">শ্রেণি</span><span className="val">{r.className || '—'}{r.sectionName && r.sectionName !== '—' ? ` (${r.sectionName})` : ''}</span></div>
+                        </div>
+                        <div style={{ display: 'flex', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+                          <button type="button" onClick={() => handleStatusChange(r.studentId, 'present')} style={btn(r.status === 'present', 'var(--success)')}>উপস্থিত</button>
+                          <button type="button" onClick={() => handleStatusChange(r.studentId, 'absent')} style={{ ...btn(r.status === 'absent', 'var(--danger)'), borderLeft: '1px solid var(--border-color)', borderRight: '1px solid var(--border-color)' }}>অনুপস্থিত</button>
+                          <button type="button" onClick={() => handleStatusChange(r.studentId, '')} style={btn(!r.status || r.status === 'reset', 'var(--bg-tertiary)')}>রিসেট</button>
+                        </div>
+                        <input
+                          type="text" value={r.remarks || ''} placeholder="মন্তব্য লিখুন..."
+                          onChange={e => handleFieldChange(r.studentId, 'remarks', e.target.value)}
+                          className="form-input"
+                          style={{ width: '100%', height: '34px', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                        />
+                      </div>
+                    );
+                  })}
+                </Fragment>
+              );
+            }) : (
+              <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                এই শ্রেণি বা সেকশনে কোনো শিক্ষার্থী পাওয়া যায়নি
+              </div>
+            )}
+          </div>
+          <div className="desktop-table-view table-wrapper">
           <table className="table" style={{ minWidth: '960px', width: '100%' }}>
             <thead>
               <tr>
@@ -1626,6 +1700,7 @@ export default function AssemblyAttendancePage() {
               )}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
