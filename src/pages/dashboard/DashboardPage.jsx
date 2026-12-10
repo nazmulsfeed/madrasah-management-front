@@ -141,6 +141,19 @@ export default function DashboardPage() {
     } catch (e) { return []; }
   }, [user?.institution?.dashboardImages]);
   const [bannerIndex, setBannerIndex] = useState(0);
+  const [todayNasihat, setTodayNasihat] = useState(null);
+
+  useEffect(() => {
+    const fetchNasihat = async () => {
+      try {
+        const res = await api.get('/popups/active');
+        const arr = res.data?.data?.popups || [];
+        const nasihat = arr.find(item => item.type === 'nasihot');
+        if (nasihat) setTodayNasihat(nasihat);
+      } catch (err) {}
+    };
+    fetchNasihat();
+  }, []);
   useEffect(() => {
     if (dashboardImages.length < 2) return;
     const timer = setInterval(() => setBannerIndex(i => (i + 1) % dashboardImages.length), 4000);
@@ -158,25 +171,59 @@ export default function DashboardPage() {
   return (
     <div className="animate-fade-in">
       {/* স্বাগত বার্তা */}
-      <div className="dashboard-welcome">
-        <h2 style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          <span>{greeting()}, {userName}! 👋</span>
-          {user?.institution?.welcomeMessage && (
-            <span style={{
-              fontSize: '0.95rem',
-              fontWeight: 500,
-              lineHeight: 1.5,
-              background: 'rgba(233, 246, 240, 0.14)',
-              border: '1px solid rgba(233, 246, 240, 0.25)',
-              borderRadius: '999px',
-              padding: '4px 14px',
-            }}>
-              {user.institution.welcomeMessage}
-            </span>
-          )}
+      <div
+        className="dashboard-welcome"
+        style={{
+          background: 'linear-gradient(135deg, #0A4F43 0%, #08473A 100%)',
+          color: '#F2F8F5',
+          borderRadius: '20px',
+          border: '1px solid rgba(233, 246, 240, 0.18)',
+          boxShadow: '0 16px 40px rgba(8, 71, 58, 0.28)',
+          padding: '28px 28px 52px',
+          marginBottom: '24px',
+        }}
+      >
+        <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800, letterSpacing: '0.2px' }}>
+          {greeting()}, {userName}! 👋
         </h2>
-        <p>
-          আজকের তারিখ: {new Date().toLocaleDateString('bn-BD', {
+        {user?.institution?.welcomeMessage && (
+          <p style={{ fontSize: '1.05rem', margin: '10px 0 0', color: '#D9EFE7', lineHeight: 1.7 }}>
+            {user.institution.welcomeMessage}
+          </p>
+        )}
+        {todayNasihat && (
+          <div style={{
+            marginTop: '20px',
+            background: 'rgba(233, 246, 240, 0.10)',
+            border: '1px solid rgba(233, 246, 240, 0.16)',
+            borderLeft: '4px solid #7FD1B9',
+            borderRadius: '12px',
+            padding: '14px 18px',
+          }}>
+            <div style={{ fontWeight: 700, marginBottom: '6px', color: '#BFE0D2', fontSize: '0.95rem' }}>
+              🌿 আজকের নসিহত
+            </div>
+            <p style={{ margin: 0, lineHeight: 1.8, whiteSpace: 'pre-line', fontSize: '1rem' }}>
+              {todayNasihat.content || todayNasihat.title}
+            </p>
+            {todayNasihat.author && (
+              <div style={{ marginTop: '6px', color: '#BFE0D2', fontSize: '0.9rem' }}>— {todayNasihat.author}</div>
+            )}
+          </div>
+        )}
+        <div style={{
+          position: 'absolute',
+          right: '20px',
+          bottom: '14px',
+          fontSize: '0.82rem',
+          color: '#D9EFE7',
+          background: 'rgba(233, 246, 240, 0.12)',
+          border: '1px solid rgba(233, 246, 240, 0.18)',
+          borderRadius: '999px',
+          padding: '3px 12px',
+          textAlign: 'right',
+        }}>
+          {new Date().toLocaleDateString('bn-BD', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -184,8 +231,7 @@ export default function DashboardPage() {
           })}
           {' • '}
           ভূমিকা: {getUserTypeLabel()}
-        </p>
-
+        </div>
       </div>
 
       {/* মাদ্রাসার ছবি (সেটিংস → ড্যাশবোর্ড ছবি থেকে) */}
