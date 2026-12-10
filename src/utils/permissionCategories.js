@@ -3,6 +3,7 @@ export const permissionCategories = [
     category: 'Student Management',
     permissions: [
       { key: 'student.view', label: 'View Students (ছাত্র/ছাত্রী দেখুন)' },
+      { key: 'student.phone_view', label: 'View Student Phone Number (ছাত্র/ছাত্রীর ফোন নম্বর দেখুন)', description: 'ডিফল্টভাবে শুধু সুপার অ্যাডমিন, কো-সুপার অ্যাডমিন ও অ্যাডমিন নম্বর দেখতে পায়। এই টিক দিলে এই রোলও ছাত্র/ছাত্রীর ফোন নম্বর দেখতে পাবে।' },
       { key: 'student.create', label: 'Create Student (নতুন ছাত্র/ছাত্রী)' },
       { key: 'student.update', label: 'Update Student (আপডেট করুন)' },
       { key: 'student.photo_update', label: 'Change Other Students Photo [Admin/Teacher] (অন্যান্য ছাত্রদের ছবি পরিবর্তন - প্রশাসনিক)' },

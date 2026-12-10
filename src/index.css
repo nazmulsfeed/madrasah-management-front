@@ -3979,3 +3979,8 @@ input, select, textarea, button, .form-input, .form-select, .btn {
 [data-theme='zindagi'] .topbar-search input::placeholder {
   color: #BFE0D2;
 }
+
+/* Role & permission page: tab labels sit directly on the deep-teal page in zindagi */
+[data-theme='zindagi'] .role-perm-tabs .btn-ghost { color: #C4DDD2 !important; }
+[data-theme='zindagi'] .role-perm-tabs .btn-ghost:hover,
+[data-theme='zindagi'] .role-perm-tabs .btn-ghost:focus-visible { background: rgba(233, 246, 240, 0.12) !important; color: #F2F8F5 !important; }

@@ -89,7 +89,7 @@ const roleRelevantCategoriesMap = {
 
 export default function RoleManagementPage() {
   const { user: currentUser } = useAuthStore();
-  const [activeTab, setActiveTab] = useTabSearchParam('permissions', ['permissions', 'roleUpdate']); // 'permissions' or 'roleUpdate'
+  const [activeTab, setActiveTab] = useTabSearchParam('permissions', ['permissions', 'roleUpdate', 'phoneView']); // 'permissions' or 'roleUpdate'
   
   // Permissions State
   const [selectedRole, setSelectedRole] = useState(roles[4].value); // Default to teacher
@@ -107,6 +107,91 @@ export default function RoleManagementPage() {
   const [updatingUserId, setUpdatingUserId] = useState(null);
   
   const [toast, setToast] = useState(null);
+
+  // Student phone-number visibility section
+  const canManagePhonePerm = ['super_admin', 'co_super_admin', 'admin'].includes(currentUser?.userType) ||
+                             ['co_super_admin', 'admin'].includes(currentUser?.adminRole);
+  const [phonePerms, setPhonePerms] = useState({});
+  const [phoneLoading, setPhoneLoading] = useState(false);
+  const [phoneSaving, setPhoneSaving] = useState(false);
+  const [phoneUsers, setPhoneUsers] = useState([]);
+  const [phoneUserSearch, setPhoneUserSearch] = useState('');
+  const [phoneUserResults, setPhoneUserResults] = useState([]);
+  const [phoneUserSearching, setPhoneUserSearching] = useState(false);
+
+  useEffect(() => {
+    if (activeTab === 'phoneView') { fetchPhonePerms(); fetchPhoneUsers(); }
+  }, [activeTab]);
+
+  const fetchPhonePerms = async () => {
+    setPhoneLoading(true);
+    try {
+      const res = await api.get('/permissions');
+      if (res.data.success) {
+        const map = {};
+        roles.forEach(r => {
+          const rp = res.data.data.find(p => p.role === r.value);
+          map[r.value] = Boolean(rp?.permissions?.['student.phone_view']);
+        });
+        setPhonePerms(map);
+      }
+    } catch (error) {
+      console.error('Failed to fetch phone permissions', error);
+    } finally {
+      setPhoneLoading(false);
+    }
+  };
+
+  const fetchPhoneUsers = async () => {
+    try {
+      const res = await api.get('/permissions/phone-access');
+      if (res.data.success) setPhoneUsers(res.data.data || []);
+    } catch (error) {
+      console.error('Failed to fetch phone access users', error);
+    }
+  };
+
+  const searchPhoneUsers = async () => {
+    if (!phoneUserSearch.trim()) { setPhoneUserResults([]); return; }
+    setPhoneUserSearching(true);
+    try {
+      const res = await api.get('/users', { params: { search: phoneUserSearch, userType: 'staff', limit: 20 } });
+      if (res.data.success) setPhoneUserResults(res.data.data || []);
+    } catch (error) {
+      console.error('Failed to search users', error);
+    } finally {
+      setPhoneUserSearching(false);
+    }
+  };
+
+  const savePhoneUsers = async (nextUsers) => {
+    try {
+      const res = await api.put('/permissions/phone-access', { userIds: nextUsers.map(u => u._id) });
+      if (res.data.success) {
+        setPhoneUsers(nextUsers);
+        setToast({ type: 'success', message: 'নির্দিষ্ট ব্যক্তিদের নম্বর দেখার অনুমতি সেভ হয়েছে!' });
+      }
+    } catch (error) {
+      const errMsg = error.response?.data?.message || 'অনুমতি সেভ করতে সমস্যা হয়েছে';
+      setToast({ type: 'error', message: errMsg });
+    }
+  };
+
+  const handleSavePhonePerms = async () => {
+    setPhoneSaving(true);
+    try {
+      const editableRoles = roles.filter(r => !['co_super_admin', 'admin'].includes(r.value));
+      for (const r of editableRoles) {
+        await api.put(`/permissions/${r.value}`, { 'student.phone_view': Boolean(phonePerms[r.value]) });
+      }
+      setToast({ type: 'success', message: 'ছাত্র/ছাত্রীর নম্বর দেখার পারমিশন সফলভাবে সেভ হয়েছে!' });
+    } catch (error) {
+      const errMsg = error.response?.data?.message || 'পারমিশন সেভ করতে সমস্যা হয়েছে';
+      setToast({ type: 'error', message: errMsg });
+    } finally {
+      setPhoneSaving(false);
+    }
+  };
 
   // Auto-hide toast
   useEffect(() => {
@@ -280,7 +365,7 @@ export default function RoleManagementPage() {
   };
 
   return (
-    <div className="animate-fade-in" style={{ position: 'relative', paddingBottom: '40px' }}>
+    <div className="animate-fade-in role-perm-page" style={{ position: 'relative', paddingBottom: '40px' }}>
       {toast && (
         <div style={{
           position: 'fixed', top: '24px', right: '24px', zIndex: 9999,
@@ -307,7 +392,7 @@ export default function RoleManagementPage() {
         )}
       </div>
 
-      <div className="flex gap-8 mb-24 tabs-scrollable" style={{ borderBottom: '1px solid var(--border-color)' }}>
+      <div className="flex gap-8 mb-24 tabs-scrollable role-perm-tabs" style={{ borderBottom: '1px solid var(--border-color)' }}>
         <button
           className="btn btn-ghost"
           onClick={() => setActiveTab('permissions')}
@@ -334,6 +419,21 @@ export default function RoleManagementPage() {
         >
           <Users size={16} /> রোল পরিবর্তন (Promote/Demote)
         </button>
+        {canManagePhonePerm && (
+          <button
+            className="btn btn-ghost"
+            onClick={() => setActiveTab('phoneView')}
+            style={{
+              borderBottom: activeTab === 'phoneView' ? '2px solid var(--primary-500)' : '2px solid transparent',
+              borderRadius: 0,
+              color: activeTab === 'phoneView' ? 'var(--primary-400)' : 'var(--text-secondary)',
+              paddingBottom: '12px',
+              fontWeight: 600
+            }}
+          >
+            <Eye size={16} /> ছাত্র/ছাত্রীর নম্বর
+          </button>
+        )}
       </div>
 
       {activeTab === 'permissions' ? (
@@ -534,7 +634,7 @@ export default function RoleManagementPage() {
                         {cat.permissions.map(perm => (
                           <label key={perm.key} style={{
                             display: 'flex', alignItems: perm.description ? 'flex-start' : 'center', gap: '12px', cursor: 'pointer',
-                            padding: '12px', background: 'var(--bg-primary)', borderRadius: '8px',
+                            padding: '12px', background: 'var(--bg-card)', borderRadius: '8px',
                             border: '1px solid var(--border-color)',
                             transition: 'border-color 0.2s, background 0.2s'
                           }}>
@@ -545,7 +645,7 @@ export default function RoleManagementPage() {
                               style={{ width: '18px', height: '18px', accentColor: 'var(--primary)', marginTop: perm.description ? '2px' : '0', flexShrink: 0 }}
                             />
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                              <span style={{ fontSize: '0.9rem', fontWeight: perm.description ? 600 : 400, color: 'var(--text-color)' }}>{perm.label}</span>
+                              <span style={{ fontSize: '0.9rem', fontWeight: perm.description ? 600 : 400, color: 'var(--text-primary)' }}>{perm.label}</span>
                               {perm.description && (
                                 <span style={{ fontSize: '0.785rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
                                   💡 {perm.description}
@@ -576,10 +676,141 @@ export default function RoleManagementPage() {
         );
       })()}
     </div>
+  ) : activeTab === 'phoneView' ? (
+        /* Tab: Student phone-number visibility */
+        <div className="card" style={{ padding: '24px', maxWidth: '760px' }}>
+          <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 6px 0' }}>ছাত্র/ছাত্রীর ফোন নম্বর কারা দেখতে পাবে</h2>
+          <p style={{ margin: '0 0 20px 0', fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            ডিফল্টভাবে শুধু <strong>সুপার অ্যাডমিন, কো-সুপার অ্যাডমিন ও অ্যাডমিন</strong> ছাত্র/ছাত্রীর ফোন নম্বর দেখতে পায়।
+            অন্য কোনো রোলকে নম্বর দেখার অনুমতি দিতে চাইলে নিচের সিলেক্ট মেনু থেকে সেই রোলের জন্য
+            <strong> “দেখতে পাবে”</strong> নির্বাচন করে সেভ করুন। অনুমতি না থাকলে ছাত্র তালিকা, বিস্তারিত পেজ ও সার্চে নম্বর দেখা যাবে না।
+          </p>
+          {phoneLoading ? (
+            <div className="flex-center py-32"><div className="spinner"></div></div>
+          ) : (
+            <>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div className="flex-between" style={{ padding: '12px 16px', background: 'var(--bg-secondary)', borderRadius: '10px', border: '1px solid var(--border-color)', flexWrap: 'wrap', gap: '10px' }}>
+                  <span style={{ fontWeight: 600 }}>সুপার অ্যাডমিন</span>
+                  <select className="form-select form-input" disabled value="yes" style={{ width: '220px', marginBottom: 0 }}>
+                    <option value="yes">সবসময় দেখতে পাবে</option>
+                  </select>
+                </div>
+                {roles.map(r => {
+                  const always = ['co_super_admin', 'admin'].includes(r.value);
+                  return (
+                    <div key={r.value} className="flex-between" style={{ padding: '12px 16px', background: 'var(--bg-secondary)', borderRadius: '10px', border: '1px solid var(--border-color)', flexWrap: 'wrap', gap: '10px' }}>
+                      <span style={{ fontWeight: 600 }}>{r.label}</span>
+                      <select
+                        className="form-select form-input"
+                        disabled={always}
+                        value={always || phonePerms[r.value] ? 'yes' : 'no'}
+                        onChange={e => setPhonePerms(prev => ({ ...prev, [r.value]: e.target.value === 'yes' }))}
+                        style={{ width: '220px', marginBottom: 0 }}
+                      >
+                        {always ? (
+                          <option value="yes">সবসময় দেখতে পাবে</option>
+                        ) : (
+                          <>
+                            <option value="no">দেখতে পাবে না</option>
+                            <option value="yes">দেখতে পাবে</option>
+                          </>
+                        )}
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 6px 0' }}>নির্দিষ্ট ব্যক্তিকে অনুমতি দিন</h3>
+                <p style={{ margin: '0 0 16px 0', fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                  পুরো রোলকে না দিয়ে শুধু নির্দিষ্ট কাউকে নম্বর দেখার অনুমতি দিতে চাইলে নাম/ইউজারনেম দিয়ে খুঁজে সিলেক্ট করুন।
+                  সিলেক্ট করলেই সাথে সাথে সেভ হয়ে যাবে।
+                </p>
+                <div className="flex gap-12" style={{ alignItems: 'center', flexWrap: 'wrap', marginBottom: '16px' }}>
+                  <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
+                    <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="শিক্ষক/স্টাফের নাম, ইউজারনেম বা ইমেইল দিয়ে খুঁজুন..."
+                      value={phoneUserSearch}
+                      onChange={e => setPhoneUserSearch(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Enter') searchPhoneUsers(); }}
+                      style={{ paddingLeft: '38px', marginBottom: 0 }}
+                    />
+                  </div>
+                  <button type="button" className="btn btn-secondary" onClick={searchPhoneUsers} disabled={phoneUserSearching}>
+                    {phoneUserSearching ? <RefreshCw size={16} className="spin" /> : 'খুঁজুন'}
+                  </button>
+                </div>
+                {phoneUserResults.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
+                    {phoneUserResults.map(u => {
+                      const already = phoneUsers.some(pu => pu._id === u._id);
+                      const alwaysRole = ['super_admin', 'co_super_admin', 'admin'].includes(u.userType) || ['co_super_admin', 'admin'].includes(u.adminRole);
+                      return (
+                        <div key={u._id} className="flex-between" style={{ padding: '10px 16px', background: 'var(--bg-secondary)', borderRadius: '10px', border: '1px solid var(--border-color)', flexWrap: 'wrap', gap: '10px' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 600 }}>{u.firstName} {u.lastName}</div>
+                            <div className="text-sm text-muted">{getCombinedRoleLabel(u.userType, u.adminRole)} • @{u.username || '—'}</div>
+                          </div>
+                          <select
+                            className="form-select form-input"
+                            disabled={alwaysRole}
+                            value={alwaysRole || already ? 'yes' : 'no'}
+                            onChange={e => {
+                              if (e.target.value === 'yes') savePhoneUsers([...phoneUsers, u]);
+                              else savePhoneUsers(phoneUsers.filter(pu => pu._id !== u._id));
+                            }}
+                            style={{ width: '220px', marginBottom: 0 }}
+                          >
+                            {alwaysRole ? (
+                              <option value="yes">সবসময় দেখতে পাবে</option>
+                            ) : (
+                              <>
+                                <option value="no">দেখতে পাবে না</option>
+                                <option value="yes">দেখতে পাবে</option>
+                              </>
+                            )}
+                          </select>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <div style={{ fontWeight: 600, marginBottom: '10px' }}>বর্তমানে যারা নির্দিষ্টভাবে অনুমতি পেয়েছেন ({phoneUsers.length} জন)</div>
+                {phoneUsers.length === 0 ? (
+                  <p className="text-sm text-muted" style={{ margin: 0 }}>এখনো কাউকে নির্দিষ্টভাবে অনুমতি দেওয়া হয়নি।</p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {phoneUsers.map(u => (
+                      <div key={u._id} className="flex-between" style={{ padding: '10px 16px', background: 'var(--bg-secondary)', borderRadius: '10px', border: '1px solid var(--border-color)', flexWrap: 'wrap', gap: '10px' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600 }}>{u.fullName || `${u.firstName || ''} ${u.lastName || ''}`.trim()}</div>
+                          <div className="text-sm text-muted">{getCombinedRoleLabel(u.userType, u.adminRole)} • @{u.username || '—'}</div>
+                        </div>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => savePhoneUsers(phoneUsers.filter(pu => pu._id !== u._id))} style={{ color: 'var(--danger)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
+                          <X size={14} /> অনুমতি তুলে নিন
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '20px' }}>
+                <button type="button" className="btn btn-primary" onClick={handleSavePhonePerms} disabled={phoneSaving} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 24px', fontSize: '0.95rem' }}>
+                  {phoneSaving ? <RefreshCw size={16} className="spin" /> : <Save size={16} />}
+                  {phoneSaving ? 'সেভ হচ্ছে...' : 'পারমিশন সেভ করুন'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
   ) : (
         /* Tab: Promote / Demote */
         <div>
-          <div className="flex gap-8 mb-20" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0px' }}>
+          <div className="flex gap-8 mb-20 role-perm-tabs" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0px' }}>
             {[
               { id: 'staff', label: 'শিক্ষক ও স্টাফ (Staff/Teachers)', icon: Users },
               { id: 'guardian', label: 'অভিভাবক (Guardians)', icon: UserCheck },
