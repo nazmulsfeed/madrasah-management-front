@@ -6,10 +6,13 @@
     <link rel="apple-touch-icon" href="/icon-192.png?v=3" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script id="strict-zindagi-default">
-      // যিন্দেগী থিম কঠোরভাবে ডিফল্ট: প্রতিবার লোডে সব পেজে এই থিমই থাকবে
+      // ডিফল্ট থিম যিন্দেগী; ব্যবহারকারী নিজে কোনো থিম বাছলে সেটাই তার ডিফল্ট হবে
       try {
-        document.documentElement.setAttribute('data-theme', 'zindagi');
-        localStorage.setItem('theme', 'zindagi');
+        var userTheme = localStorage.getItem('themeUserSelected') === '1'
+          ? localStorage.getItem('theme')
+          : null;
+        document.documentElement.setAttribute('data-theme', userTheme || 'zindagi');
+        if (!userTheme) localStorage.setItem('theme', 'zindagi');
       } catch (e) {}
     </script>
     <meta name="description" content="আন্-নূর ইসলামিক একাডেমি — সম্পূর্ণ প্রতিষ্ঠান পরিচালনা সমাধান" />
@@ -43,7 +46,7 @@
         }
       }, true);
     </script>
-    <script type="module" crossorigin src="/assets/index-HwbqnjJO.js"></script>
+    <script type="module" crossorigin src="/assets/index-DVZlX4wX.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-eyW9kCCc.css">
   </head>
   <body>

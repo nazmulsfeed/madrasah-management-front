@@ -37,7 +37,7 @@ export default function LoginPage() {
     const timer = setInterval(() => setBannerIndex(i => (i + 1) % bannerImages.length), 4000);
     return () => clearInterval(timer);
   }, [bannerImages.length]);
-  const [theme, setTheme] = useState('zindagi') // যিন্দেগী থিমই কঠোরভাবে ডিফল্ট — সেভ করা পুরনো থিম উপেক্ষা করা হয়;
+  const [theme, setTheme] = useState(() => (localStorage.getItem('themeUserSelected') === '1' && localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'zindagi') // ডিফল্ট যিন্দেগী; ব্যবহারকারী নিজে থিম বাছলে সেটাই তার ডিফল্ট;
 
   // Handle theme changes
   useEffect(() => {
@@ -47,6 +47,7 @@ export default function LoginPage() {
 
   // Theme cycle: light → zindagi (যিন্দেগী) → dark → light …
   const toggleTheme = () => {
+    localStorage.setItem('themeUserSelected', '1');
     setTheme(prev => (prev === 'light' ? 'zindagi' : prev === 'zindagi' ? 'dark' : 'light'));
   };
   const themeTitle =

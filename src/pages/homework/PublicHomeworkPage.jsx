@@ -172,9 +172,10 @@ export default function PublicHomeworkPage() {
     setShowInstallBtn(false);
   };
 
-  const [theme, setTheme] = useState('zindagi') // যিন্দেগী থিমই কঠোরভাবে ডিফল্ট — সেভ করা পুরনো থিম উপেক্ষা করা হয়;
+  const [theme, setTheme] = useState(() => (localStorage.getItem('themeUserSelected') === '1' && localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'zindagi') // ডিফল্ট যিন্দেগী; ব্যবহারকারী নিজে থিম বাছলে সেটাই তার ডিফল্ট;
 
   const toggleTheme = () => {
+    localStorage.setItem('themeUserSelected', '1');
     setTheme(current => (current === 'light' ? 'zindagi' : current === 'zindagi' ? 'dark' : 'light'));
   };
 
