@@ -70,7 +70,27 @@ export default function AssetManagementPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards asset-mobile-cards" style={{ padding: 0 }}>
+            {assets.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো সম্পদ পাওয়া যায়নি</div>
+            ) : assets.map((a) => (
+              <div key={a._id} className="mobile-card-item">
+                <div>
+                  <h4 className="mobile-card-name">{a.name}</h4>
+                  <div className="mobile-card-sub">কেনার তারিখ: {new Date(a.purchaseDate).toLocaleDateString('bn-BD')}</div>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">ক্রয়মূল্য (৳)</span><span className="val">{a.cost.toLocaleString('en-IN')}</span></div>
+                  <div><span className="lbl">অবচয় হার</span><span className="val">{a.depreciationRate}%</span></div>
+                  <div><span className="lbl">বর্তমান মূল্য (৳)</span><span className="val">{a.currentValue.toLocaleString('en-IN')}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>সম্পদের নাম</th>
@@ -103,6 +123,8 @@ export default function AssetManagementPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       )}
 

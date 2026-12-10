@@ -112,7 +112,35 @@ export default function MadrasahFundsPage() {
       <div className="card">
         <h3 className="mb-16">ফান্ড ট্রান্সফার রেকর্ডস</h3>
         <div className="table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards funds-mobile-cards" style={{ padding: 0 }}>
+            {transfers.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো রেকর্ড পাওয়া যায়নি</div>
+            ) : transfers.map(t => (
+              <div key={t._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{fundLabels[t.fromFund] || t.fromFund} → {fundLabels[t.toFund] || t.toFund}</h4>
+                    <div className="mobile-card-sub">{new Date(t.date).toLocaleDateString('bn-BD')}{t.reason ? ` • ${t.reason}` : ''}</div>
+                  </div>
+                  <span className={`badge badge-${t.status === 'approved' ? 'success' : 'warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {t.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষাধীন'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(1, 1fr)' }}>
+                  <div><span className="lbl">পরিমাণ (৳)</span><span className="val">{t.amount.toLocaleString('en-IN')}</span></div>
+                </div>
+                {t.status === 'pending' && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-success btn-sm" onClick={() => handleApprove(t._id)}>অনুমোদন করুন</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>তারিখ</th>
@@ -153,6 +181,8 @@ export default function MadrasahFundsPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       </div>
 

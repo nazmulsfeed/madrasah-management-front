@@ -70,7 +70,31 @@ export default function RefundManagementPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards refund-mobile-cards" style={{ padding: 0 }}>
+            {refunds.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো রিফান্ডের তথ্য পাওয়া যায়নি</div>
+            ) : refunds.map((r) => (
+              <div key={r._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{r.personName}</h4>
+                    <div className="mobile-card-sub">{new Date(r.date).toLocaleDateString('bn-BD')}{r.reason ? ` • ${r.reason}` : ''}</div>
+                  </div>
+                  <span className={`badge ${r.status === 'completed' ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {r.status === 'completed' ? 'সম্পন্ন' : 'পেন্ডিং'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">মূল পেমেন্ট রেফারেন্স</span><span className="val">{r.originalPaymentRef || '—'}</span></div>
+                  <div><span className="lbl">রিফান্ডের পরিমাণ (৳)</span><span className="val" style={{ color: 'var(--danger)' }}>{r.amount.toLocaleString('en-IN')}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>প্রাপকের নাম</th>
@@ -109,6 +133,8 @@ export default function RefundManagementPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       )}
 

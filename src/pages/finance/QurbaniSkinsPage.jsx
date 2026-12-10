@@ -126,7 +126,37 @@ export default function QurbaniSkinsPage() {
 
       <div className="card">
         <div className="table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards qurbani-mobile-cards" style={{ padding: 0 }}>
+            {skins.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো চামড়া সংগ্রহের রেকর্ড পাওয়া যায়নি</div>
+            ) : skins.map(s => (
+              <div key={s._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{s.donorName || 'অজ্ঞাত'}</h4>
+                    <div className="mobile-card-sub">{new Date(s.date).toLocaleDateString('bn-BD')}{s.donorPhone ? ` • ${s.donorPhone}` : ''}</div>
+                  </div>
+                  <span className={`badge badge-${s.status === 'sold' ? 'success' : 'warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {s.status === 'sold' ? 'বিক্রিত' : 'সংগৃহীত'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">পশুর ধরন</span><span className="val">{{ cow: 'গরু', goat: 'ছাগল', sheep: 'ভেড়া', buffalo: 'মহিষ', other: 'অন্যান্য' }[s.animalType] || s.animalType}</span></div>
+                  <div><span className="lbl">সংখ্যা</span><span className="val">{s.quantity} টি</span></div>
+                  <div><span className="lbl">বিক্রয়মূল্য (৳)</span><span className="val" style={{ color: 'var(--success)' }}>{s.soldAmount ? s.soldAmount.toLocaleString('en-IN') : '—'}</span></div>
+                </div>
+                {s.status !== 'sold' && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-primary btn-sm" onClick={() => openSellModal(s)}>বিক্রয় করুন</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>তারিখ</th>
@@ -172,6 +202,8 @@ export default function QurbaniSkinsPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       </div>
 
