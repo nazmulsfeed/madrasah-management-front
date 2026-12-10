@@ -1,3 +1,4 @@
+import useTabSearchParam from '../../hooks/useTabSearchParam';
 import { useState, useEffect, useMemo } from 'react';
 import { 
   PieChart, Download, FileText, Search, Loader, Filter, 
@@ -18,7 +19,7 @@ export default function AccountingReportsPage() {
   const madrasahInfo = getMadrasahInfo(user);
   const { madrasahName } = madrasahInfo;
   
-  const [activeTab, setActiveTab] = useState('trialBalance'); // trialBalance, balanceSheet, incomeStatement
+  const [activeTab, setActiveTab] = useTabSearchParam('trialBalance', ['trialBalance', 'balanceSheet', 'incomeStatement']); // trialBalance, balanceSheet, incomeStatement
   const [orientation, setOrientation] = useState('portrait');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

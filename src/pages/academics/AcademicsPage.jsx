@@ -1,3 +1,4 @@
+import useTabSearchParam from '../../hooks/useTabSearchParam';
 import { useState, useEffect, useMemo } from 'react';
 import { BookOpen, Plus, Clock, Calendar, Edit, Trash2, X, CheckCircle, AlertCircle, LayoutGrid, Printer } from 'lucide-react';
 import api from '../../api/axios';
@@ -21,7 +22,7 @@ export default function AcademicsPage() {
     if (isElevated) return true;
     return !!(myPermissions['academic.manage'] || myPermissions['subject.create'] || myPermissions['routine.create']);
   }, [user, myPermissions]);
-  const [activeTab, setActiveTab] = useState('subjects');
+  const [activeTab, setActiveTab] = useTabSearchParam('subjects', ['subjects', 'timetable', 'calendar', 'academicYears']);
   const [subjects, setSubjects] = useState([]);
   const [classes, setClasses] = useState([]);
   const [teachers, setTeachers] = useState([]);

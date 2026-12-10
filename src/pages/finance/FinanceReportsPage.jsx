@@ -1,3 +1,4 @@
+import useTabSearchParam from '../../hooks/useTabSearchParam';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -26,7 +27,7 @@ export default function FinanceReportsPage() {
   const now = new Date();
   const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'salary_sheet'
+  const [activeTab, setActiveTab] = useTabSearchParam('overview', ['overview', 'salary_sheet']); // 'overview' | 'salary_sheet'
   const [selectedMonth, setSelectedMonth] = useState(defaultMonth);
   const [orientation, setOrientation] = useState('portrait');
   const [selectedSignatureRoles, setSelectedSignatureRoles] = useState(() => {

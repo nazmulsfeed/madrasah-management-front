@@ -1,3 +1,4 @@
+import useTabSearchParam from '../../hooks/useTabSearchParam';
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Plus, Bell, X, Trash2, Edit, FileText, Sparkles, Megaphone } from 'lucide-react';
@@ -67,7 +68,7 @@ export default function NoticesPage() {
   const canManageNotice = user?.userType === 'super_admin' || user?.userType === 'co_super_admin' || user?.adminRole === 'co_super_admin' || permissions?.can_manage_notice;
   const isSuperOrCoSuper = user?.userType === 'super_admin' || user?.userType === 'co_super_admin' || user?.adminRole === 'co_super_admin';
 
-  const [activeTab, setActiveTab] = useState('digital'); // 'digital' | 'physical' | 'nasihot'
+  const [activeTab, setActiveTab] = useTabSearchParam('digital', ['digital', 'physical', 'nasihot']); // 'digital' | 'physical' | 'nasihot'
   const [pushedNoticeIds, setPushedNoticeIds] = useState([]);
   const [pushingNoticeId, setPushingNoticeId] = useState(null);
   const [notices, setNotices] = useState([]);

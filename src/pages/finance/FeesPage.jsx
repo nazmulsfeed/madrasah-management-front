@@ -1,3 +1,4 @@
+import useTabSearchParam from '../../hooks/useTabSearchParam';
 import { useState, useEffect, useMemo } from 'react';
 import { 
   Plus, CreditCard, Receipt, Search, X, CheckCircle, AlertCircle, 
@@ -35,7 +36,7 @@ export default function FeesPage() {
   const [toast, setToast] = useState(null);
 
   // Tabs: 'invoices' or 'pending' (pending tab is admin/staff only)
-  const [activeTab, setActiveTab] = useState('invoices');
+  const [activeTab, setActiveTab] = useTabSearchParam('invoices', ['invoices', 'pending', 'duesReport']);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');

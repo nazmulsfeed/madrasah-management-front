@@ -1,3 +1,4 @@
+import useTabSearchParam from '../../hooks/useTabSearchParam';
 import { useState, useEffect, useMemo } from 'react';
 import { Shield, Save, CheckCircle, AlertCircle, RefreshCw, Users, Search, GraduationCap, UserCheck, Check, RotateCcw, X, Filter, Eye, EyeOff } from 'lucide-react';
 import api from '../../api/axios';
@@ -88,7 +89,7 @@ const roleRelevantCategoriesMap = {
 
 export default function RoleManagementPage() {
   const { user: currentUser } = useAuthStore();
-  const [activeTab, setActiveTab] = useState('permissions'); // 'permissions' or 'roleUpdate'
+  const [activeTab, setActiveTab] = useTabSearchParam('permissions', ['permissions', 'roleUpdate']); // 'permissions' or 'roleUpdate'
   
   // Permissions State
   const [selectedRole, setSelectedRole] = useState(roles[4].value); // Default to teacher
