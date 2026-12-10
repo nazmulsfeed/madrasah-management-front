@@ -55,7 +55,7 @@ export const RAW_MENU_GROUPS = [
       { path: '/academics/class-subjects', label: 'শ্রেণি বিষয় ম্যাপিং', icon: BookOpenCheck, color: '#9333ea' },
       { path: '/routine', label: 'ক্লাস রুটিন', icon: Clock, color: '#0d9488' },
       { path: '/calendar', label: 'একাডেমিক ক্যালেন্ডার', icon: Calendar, color: '#7c3aed' },
-      { path: '/attendance', label: 'ছাত্রছাত্রী উপস্থিতি', icon: ClipboardCheck, color: '#16a34a' },
+      { path: '/attendance', label: 'ছাত্র-ছাত্রী উপস্থিতি', icon: ClipboardCheck, color: '#16a34a' },
       { path: '/assembly-attendance', label: 'সমাবেশ উপস্থিতি', icon: Users, color: '#059669' },
       { path: '/homework', label: 'হোমওয়ার্ক', icon: FileText, color: '#ca8a04' },
       { path: '/exams', label: 'পরীক্ষা ও ফলাফল', icon: FileText, color: '#ea580c' },
