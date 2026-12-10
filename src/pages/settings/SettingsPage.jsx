@@ -15,7 +15,8 @@ import {
   Crop,
   X,
   FileText,
-  Scroll
+  Scroll,
+  Megaphone
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import usePermissions from '../../hooks/usePermissions';
@@ -86,6 +87,37 @@ export default function SettingsPage() {
   const [instAlert, setInstAlert] = useState(null);
   const [passwordAlert, setPasswordAlert] = useState(null);
   const [resetAlert, setResetAlert] = useState(null);
+  const [welcomeMessage, setWelcomeMessage] = useState(user?.institution?.welcomeMessage || '');
+  const [welcomeAlert, setWelcomeAlert] = useState(null);
+
+  useEffect(() => {
+    if (user?.institution && typeof user.institution === 'object' && user.institution.welcomeMessage !== undefined) {
+      setWelcomeMessage(user.institution.welcomeMessage || '');
+    }
+  }, [user?.institution?.welcomeMessage]);
+
+  const handleWelcomeSubmit = async (e) => {
+    e.preventDefault();
+    setWelcomeAlert(null);
+    setIsActionLoading(true);
+    try {
+      const res = await api.patch('/users/institution/update', { welcomeMessage: welcomeMessage.trim() });
+      setWelcomeAlert({ type: 'success', message: 'স্বাগত বার্তা সফলভাবে সেভ হয়েছে! ড্যাশবোর্ডে দেখা যাবে।' });
+      const currentUser = useAuthStore.getState().user;
+      const updatedUser = {
+        ...currentUser,
+        institution: currentUser.institution && typeof currentUser.institution === 'object'
+          ? { ...currentUser.institution, ...res.data.data.institution }
+          : res.data.data.institution
+      };
+      useAuthStore.setState({ user: updatedUser });
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+    } catch (err) {
+      setWelcomeAlert({ type: 'error', message: err.response?.data?.message || 'স্বাগত বার্তা সেভ করতে সমস্যা হয়েছে' });
+    } finally {
+      setIsActionLoading(false);
+    }
+  };
 
   // Photo Crop/Resize Modal State
   const [isCropModalOpen, setIsCropModalOpen] = useState(false);
@@ -119,6 +151,7 @@ export default function SettingsPage() {
     { key: 'notifications', label: 'নোটিফিকেশন', icon: Bell },
     { key: 'security', label: 'নিরাপত্তা ও পাসওয়ার্ড', icon: Shield },
     ...(isSuperOrAdmin ? [{ key: 'data-reset', label: 'ডেটা রিসেট', icon: Database }] : []),
+    ...(isSuperOrAdmin ? [{ key: 'welcome', label: 'স্বাগত বার্তা', icon: Megaphone }] : []),
   ];
 
   const sections = allSections;
@@ -988,6 +1021,70 @@ export default function SettingsPage() {
                 </div>
               </div>
 
+            </div>
+          )}
+
+          {/* 7. WELCOME MESSAGE (ONLY SUPER/CO/ADMIN) */}
+          {activeSection === 'welcome' && (
+            <div>
+              <h2 style={{ fontSize: '1.25rem', marginBottom: '24px' }}>স্বাগত বার্তা</h2>
+
+              {welcomeAlert && (
+                <div style={{
+                  padding: '12px 16px',
+                  borderRadius: '6px',
+                  marginBottom: '20px',
+                  backgroundColor: welcomeAlert.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                  color: welcomeAlert.type === 'success' ? '#10b981' : '#ef4444',
+                  border: welcomeAlert.type === 'success' ? '1px solid #10b981' : '1px solid #ef4444',
+                  fontSize: '0.9rem'
+                }}>
+                  {welcomeAlert.message}
+                </div>
+              )}
+
+              <form onSubmit={handleWelcomeSubmit}>
+                <div className="form-group">
+                  <label className="form-label">ড্যাশবোর্ডের স্বাগত বার্তা</label>
+                  <textarea
+                    className="form-input"
+                    rows={3}
+                    maxLength={500}
+                    placeholder="যেমন: আন্-নূর ইসলামিক একাডেমিতে আপনাকে স্বাগতম! 🌙"
+                    value={welcomeMessage}
+                    onChange={(e) => setWelcomeMessage(e.target.value)}
+                    style={{ resize: 'vertical' }}
+                  />
+                  <small style={{ color: 'var(--text-muted)' }}>
+                    এই বার্তাটি ড্যাশবোর্ডে শুভেচ্ছার পাশে সবার জন্য দেখা যাবে। খালি রাখলে কিছু দেখা যাবে না। ({welcomeMessage.length}/৫০০)
+                  </small>
+                </div>
+
+                {welcomeMessage.trim() && (
+                  <div style={{ margin: '20px 0' }}>
+                    <div className="text-sm text-muted mb-4">প্রিভিউ</div>
+                    <div style={{ background: '#0A4F43', borderRadius: '14px', padding: '18px 20px', color: '#F2F8F5' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '1.25rem', fontWeight: 700 }}>
+                        <span>শুভ রাত্রি, এডমিন! 👋</span>
+                        <span style={{ fontSize: '0.95rem', fontWeight: 500, lineHeight: 1.5, background: 'rgba(233, 246, 240, 0.14)', border: '1px solid rgba(233, 246, 240, 0.25)', borderRadius: '999px', padding: '4px 14px' }}>
+                          {welcomeMessage.trim()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                  <button type="submit" className="btn btn-primary" disabled={isActionLoading}>
+                    {isActionLoading ? 'সেভ হচ্ছে...' : 'স্বাগত বার্তা সেভ করুন'}
+                  </button>
+                  {welcomeMessage && (
+                    <button type="button" className="btn btn-secondary" onClick={() => setWelcomeMessage('')} disabled={isActionLoading}>
+                      বার্তা মুছুন
+                    </button>
+                  )}
+                </div>
+              </form>
             </div>
           )}
         </div>

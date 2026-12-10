@@ -145,7 +145,22 @@ export default function DashboardPage() {
     <div className="animate-fade-in">
       {/* স্বাগত বার্তা */}
       <div className="dashboard-welcome">
-        <h2>{greeting()}, {userName}! 👋</h2>
+        <h2 style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <span>{greeting()}, {userName}! 👋</span>
+          {user?.institution?.welcomeMessage && (
+            <span style={{
+              fontSize: '0.95rem',
+              fontWeight: 500,
+              lineHeight: 1.5,
+              background: 'rgba(233, 246, 240, 0.14)',
+              border: '1px solid rgba(233, 246, 240, 0.25)',
+              borderRadius: '999px',
+              padding: '4px 14px',
+            }}>
+              {user.institution.welcomeMessage}
+            </span>
+          )}
+        </h2>
         <p>
           আজকের তারিখ: {new Date().toLocaleDateString('bn-BD', {
             weekday: 'long',
