@@ -861,6 +861,28 @@ export default function AttendancePage() {
   };
 
   // Filtered Students in Table based on search and status tabs
+  const parseBnEnNumber = (val) => {
+    if (val === null || val === undefined) return null;
+    const str = String(val).trim();
+    if (!str) return null;
+    const bnToEn = { '০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9' };
+    const normalized = str.replace(/[০-৯]/g, d => bnToEn[d]);
+    const num = parseFloat(normalized.replace(/[^0-9.-]/g, ''));
+    return isNaN(num) ? null : num;
+  };
+
+  // Helper: Extract numeric suffix from student IDs like ANG2001, ANB2023005, etc.
+  const parseCustomId = (idStr) => {
+    if (!idStr) return 999999;
+    const bnToEn = { '০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9' };
+    const s = String(idStr).trim().toUpperCase().replace(/[০-৯]/g, d => bnToEn[d]);
+    const stripped = s.replace(/^(?:ANG20|ANB20|ANG|ANB)/i, '');
+    const match = stripped.match(/(\d+)/);
+    if (match) return parseInt(match[1], 10);
+    const digits = s.replace(/\D/g, '');
+    return digits ? parseInt(digits, 10) : 999999;
+  };
+
   const filteredStudents = useMemo(() => {
     return students.filter(student => {
       // 1. Search filter with mixed Bengali-English digit support
@@ -957,28 +979,6 @@ export default function AttendancePage() {
   };
 
   // Sorted slice of filteredStudents (all columns support asc/desc)
-  const parseBnEnNumber = (val) => {
-    if (val === null || val === undefined) return null;
-    const str = String(val).trim();
-    if (!str) return null;
-    const bnToEn = { '০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9' };
-    const normalized = str.replace(/[০-৯]/g, d => bnToEn[d]);
-    const num = parseFloat(normalized.replace(/[^0-9.-]/g, ''));
-    return isNaN(num) ? null : num;
-  };
-
-  // Helper: Extract numeric suffix from student IDs like ANG2001, ANB2023005, etc.
-  const parseCustomId = (idStr) => {
-    if (!idStr) return 999999;
-    const bnToEn = { '০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9' };
-    const s = String(idStr).trim().toUpperCase().replace(/[০-৯]/g, d => bnToEn[d]);
-    const stripped = s.replace(/^(?:ANG20|ANB20|ANG|ANB)/i, '');
-    const match = stripped.match(/(\d+)/);
-    if (match) return parseInt(match[1], 10);
-    const digits = s.replace(/\D/g, '');
-    return digits ? parseInt(digits, 10) : 999999;
-  };
-
   const sortedStudents = useMemo(() => {
     const list = [...filteredStudents];
     const cleanSearch = searchTerm.trim();
