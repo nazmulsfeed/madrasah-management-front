@@ -344,6 +344,74 @@ export default function GuardianListPage() {
         </div>
       ) : (
         <div className="card table-container">
+          {/* মোবাইল কার্ড ভিউ (< 768px) */}
+          <div className="mobile-cards guardian-mobile-cards">
+            {paginatedGuardians.map((guardian) => (
+              <div key={guardian._id} className="mobile-card-item" style={selectedIds.includes(guardian._id) ? { border: '1.5px solid var(--primary-500)' } : undefined}>
+                <div className="mobile-card-top">
+                  {isAllowedToManage && (
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(guardian._id)}
+                      onChange={(e) => {
+                        if (e.target.checked) setSelectedIds(prev => [...prev, guardian._id]);
+                        else setSelectedIds(prev => prev.filter(id => id !== guardian._id));
+                      }}
+                      style={{ width: '18px', height: '18px', marginTop: '10px', cursor: 'pointer', flexShrink: 0 }}
+                    />
+                  )}
+                  <div className="mobile-card-avatar">
+                    {guardian.user?.photo ? (
+                      <img src={guardian.user.photo} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                    ) : (
+                      <User size={24} strokeWidth={1.75} color="var(--primary)" />
+                    )}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                      <h4 className="mobile-card-name">{guardian.user?.firstName} {guardian.user?.lastName}</h4>
+                      <span className={`badge ${guardian.status === 'active' ? 'badge-active' : 'badge-inactive'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                        {guardian.status === 'active' ? 'সক্রিয়' : 'নিষ্ক্রিয়'}
+                      </span>
+                    </div>
+                    <div className="mobile-card-sub">আইডি: <strong style={{ color: 'var(--primary-600)' }}>{guardian.guardianId || '—'}</strong></div>
+                  </div>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div><span className="lbl">ফোন নম্বর</span><span className="val">{guardian.user?.phone || '—'}</span></div>
+                  <div><span className="lbl">পেশা</span><span className="val">{guardian.occupation || '—'}</span></div>
+                  <div><span className="lbl">সম্পর্ক</span><span className="val">{guardian.relationshipLabel || guardian.students?.[0]?.relationship || '—'}</span></div>
+                </div>
+                {guardian.students && guardian.students.length > 0 ? (
+                  <div style={{ fontSize: '0.82rem' }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block', marginBottom: '4px' }}>ছাত্র/ছাত্রী</span>
+                    {guardian.students.map((st, idx) => {
+                      const name = `${st.student?.user?.firstName || st.student?.firstName || ''} ${st.student?.user?.lastName || st.student?.lastName || ''}`.trim();
+                      return (
+                        <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '3px 0' }}>
+                          <span className="font-semibold">{name || '—'}</span>
+                          <span className="text-muted">ID: {st.student?.studentId || 'N/A'}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-muted" style={{ fontSize: '0.82rem' }}>কোনো শিক্ষার্থী সংযুক্ত নেই</div>
+                )}
+                {isAllowedToManage && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-secondary btn-sm" onClick={() => handleEditClick(guardian)}>
+                      <Edit size={14} /> সম্পাদনা
+                    </button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => handleDelete(guardian._id)} style={{ color: 'var(--danger)', flex: '0 0 auto' }} title="মুছে ফেলুন">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="desktop-table-view table-wrapper">
           <table className="table">
             <thead>
               <tr>
@@ -503,6 +571,7 @@ export default function GuardianListPage() {
               ))}
             </tbody>
           </table>
+          </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderTop: '1px solid var(--border-color)', flexWrap: 'wrap', gap: '16px' }}>
             <div>
               {totalPages > 1 && (
