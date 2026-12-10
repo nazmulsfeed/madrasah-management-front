@@ -699,7 +699,31 @@ export default function AcademicsPage() {
           </div>
         ) : (
           <div className="card table-container" style={{ padding: 0 }}>
-            <table className="table">
+            
+          <div className="mobile-cards academics-subject-cards" style={{ padding: 0 }}>
+            {subjects.map((sub) => (
+              <div key={sub._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <h4 className="mobile-card-name">{sub.name}{sub.isHifzSubject ? ' (হিফজ)' : ''}</h4>
+                  <span className={`badge ${sub.subjectType === 'mandatory' ? 'badge-active' : 'badge-warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {sub.subjectType === 'mandatory' ? 'বাধ্যতামূলক' : sub.subjectType === 'optional' ? 'ঐচ্ছিক' : 'ব্যবহারিক'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">কোড</span><span className="val">{sub.code}</span></div>
+                  <div><span className="lbl">প্রযোজ্য শ্রেণি</span><span className="val">{sub.classLevels && sub.classLevels.length > 0 ? sub.classLevels.map(c => c.name).join(', ') : 'সকল শ্রেণি'}</span></div>
+                </div>
+                {canManageAcademics && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-secondary btn-sm" onClick={() => handleEditSubject(sub)}><Edit size={14} /> সম্পাদনা</button>
+                    <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleDeleteSubject(sub._id)} style={{ flex: '0 0 auto' }}><Trash2 size={14} /></button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
               <thead>
                 <tr>
                   <th style={{ width: '120px' }}>কোড</th>
@@ -742,6 +766,7 @@ export default function AcademicsPage() {
                 ))}
               </tbody>
             </table>
+</div>
           </div>
         )
       )}
@@ -879,7 +904,41 @@ export default function AcademicsPage() {
 
       {activeTab === 'academicYears' && (
         <div className="card table-container" style={{ padding: 0 }}>
-          <table className="table">
+          
+          <div className="mobile-cards academics-year-cards" style={{ padding: 0 }}>
+            {academicYears.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো শিক্ষাবর্ষ পাওয়া যায়নি।</div>
+            ) : academicYears.map(ay => (
+              <div key={ay._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <h4 className="mobile-card-name">{ay.name}</h4>
+                  <span
+                    className={`badge ${ay.isCurrent ? 'badge-success' : 'badge-secondary'}`}
+                    style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0, cursor: canManageAcademics ? 'pointer' : 'default' }}
+                    onClick={() => canManageAcademics && handleAYToggleCurrent(ay._id, ay.isCurrent)}
+                  >
+                    {ay.isCurrent ? 'চলতি শিক্ষাবর্ষ' : 'সাধারণ শিক্ষাবর্ষ'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">শুরুর তারিখ</span><span className="val">{new Date(ay.startDate).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' })}</span></div>
+                  <div><span className="lbl">শেষের তারিখ</span><span className="val">{new Date(ay.endDate).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' })}</span></div>
+                </div>
+                {canManageAcademics && (
+                  <div className="mobile-card-actions">
+                    <button className="btn btn-secondary btn-sm" onClick={() => {
+                      setEditAYId(ay._id);
+                      setAYForm({ name: ay.name, startDate: ay.startDate.split('T')[0], endDate: ay.endDate.split('T')[0], isCurrent: ay.isCurrent });
+                      setIsAYModalOpen(true);
+                    }}><Edit size={14} /> সম্পাদনা</button>
+                    <button className="btn btn-ghost btn-sm text-danger" onClick={() => handleAYDelete(ay._id)} style={{ flex: '0 0 auto' }}><Trash2 size={14} /></button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>শিক্ষাবর্ষের নাম</th>
@@ -933,6 +992,7 @@ export default function AcademicsPage() {
               )}
             </tbody>
           </table>
+</div>
         </div>
       )}
 

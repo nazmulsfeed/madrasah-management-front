@@ -631,7 +631,62 @@ export default function RoleManagementPage() {
               </div>
             ) : (
               <div className="table-container" style={{ padding: 0 }}>
-                <table className="table">
+                
+                <div className="mobile-cards role-mobile-cards" style={{ padding: 0 }}>
+                  {usersList.map(u => {
+                    const isSelf = u._id === currentUser?._id;
+                    const isSuper = u.userType === 'super_admin';
+                    const isCoSuper = u.adminRole === 'co_super_admin' || u.userType === 'co_super_admin';
+                    const isCallerSuperOrCoSuper = currentUser?.userType === 'super_admin' ||
+                                                   currentUser?.userType === 'co_super_admin' ||
+                                                   currentUser?.adminRole === 'co_super_admin';
+                    const isDisabled = isSelf || isSuper || (!isCallerSuperOrCoSuper);
+                    return (
+                      <div key={u._id} className="mobile-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <h4 className="mobile-card-name">{u.firstName} {u.lastName}</h4>
+                            <div className="mobile-card-sub">{u.email || '—'} • @{u.username || '—'}</div>
+                          </div>
+                          <span className={`badge ${isSuper ? 'badge-active' : isCoSuper ? 'badge-info' : 'badge-inactive'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                            {getCombinedRoleLabel(u.userType, u.adminRole)}
+                          </span>
+                        </div>
+                        <div>
+                          <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem', display: 'block', marginBottom: '4px' }}>অতিরিক্ত রোল</span>
+                          {isSuper ? (
+                            <span className="text-sm text-muted">পরিবর্তনযোগ্য নয়</span>
+                          ) : isSelf ? (
+                            <span className="text-sm text-muted">নিজের রোল</span>
+                          ) : (
+                            <select
+                              className="form-select form-input"
+                              style={{ width: '100%', padding: '8px', fontSize: '0.85rem', marginBottom: 0, boxSizing: 'border-box' }}
+                              value={u.adminRole || ''}
+                              disabled={isDisabled || updatingUserId === u._id}
+                              onChange={e => handleUpdateRole(u._id, u.userType, u.adminRole || '', e.target.value)}
+                            >
+                              <option value="">None (কোনো অতিরিক্ত রোল নেই)</option>
+                              <option value="co_super_admin">কো-সুপার অ্যাডমিন (Co-Super Admin)</option>
+                              <option value="admin">অ্যাডমিন (Admin)</option>
+                              <option value="principal">প্রিন্সিপাল (Principal)</option>
+                              <option value="vice_principal">ভাইস প্রিন্সিপাল (Vice Principal)</option>
+                              <option value="teacher">শিক্ষক (Teacher)</option>
+                              <option value="hifz_teacher">হিফজ শিক্ষক (Hifz Teacher)</option>
+                              <option value="accountant">হিসাবরক্ষক (Accountant)</option>
+                              <option value="cashier">ক্যাশিয়ার (Cashier)</option>
+                              <option value="admission_officer">ভর্তি কর্মকর্তা (Admission Officer)</option>
+                              <option value="hostel_manager">হোস্টেল ম্যানেজার (Hostel Manager)</option>
+                              <option value="library_manager">লাইব্রেরি ম্যানেজার (Library Manager)</option>
+                            </select>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+<div className="desktop-table-view">
+<table className="table">
                   <thead>
                     <tr>
                       <th>ব্যবহারকারী</th>
@@ -699,6 +754,7 @@ export default function RoleManagementPage() {
                     })}
                   </tbody>
                 </table>
+</div>
               </div>
             )}
           </div>
