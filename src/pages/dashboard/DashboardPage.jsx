@@ -191,14 +191,8 @@ export default function DashboardPage() {
                   title={`${mod.label} (${mod.groupName})`}
                 >
                   <div className="module-tile-top">
-                    <div
-                      className="module-tile-icon-box"
-                      style={{
-                        backgroundColor: mod.bg || `${mod.color || '#0d9488'}15`,
-                        color: mod.color || '#0d9488',
-                      }}
-                    >
-                      <IconComp size={20} />
+                    <div className="module-tile-icon-box">
+                      <IconComp size={32} />
                     </div>
                     <ArrowUpRight size={16} className="module-tile-arrow" />
                   </div>
