@@ -972,7 +972,58 @@ export default function BiometricAttendancePage() {
             overflow: 'hidden',
             boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
           }}>
-            <div style={{ overflowX: 'auto' }}>
+
+            <div className="mobile-cards biometric-mobile-cards">
+              {loadingUsers ? (
+                <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>ব্যবহারকারীর তালিকা লোড হচ্ছে...</div>
+              ) : usersList.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো ব্যবহারকারী পাওয়া যায়নি</div>
+              ) : usersList.map((u) => {
+                const isSelected = selectedUserIds.has(`${u.type}_${u.id}`);
+                const badge = u.syncStatus === 'synced'
+                  ? { label: 'আপ-টু-ডেট', bg: '#dcfce7', color: '#15803d' }
+                  : u.syncStatus === 'needs_update'
+                  ? { label: 'আপডেট প্রয়োজন', bg: '#fef3c7', color: '#b45309' }
+                  : { label: 'আপলোড হয়নি', bg: '#fee2e2', color: '#b91c1c' };
+                const fmt = (d) => d ? new Date(d).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+                return (
+                  <div key={`${u.type}_${u.id}`} className="mobile-card-item" style={isSelected ? { border: '1.5px solid var(--primary-500)' } : undefined}>
+                    <div className="mobile-card-top">
+                      <input
+                        type="checkbox" checked={isSelected} onChange={() => handleToggleUser(u)}
+                        style={{ width: '18px', height: '18px', marginTop: '10px', cursor: 'pointer', flexShrink: 0 }}
+                      />
+                      <div className="mobile-card-avatar">
+                        {u.photo ? <img src={u.photo} alt={u.name} /> : <User size={24} strokeWidth={1.75} color="var(--primary)" />}
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                          <h4 className="mobile-card-name">{u.name}</h4>
+                          <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: badge.bg, color: badge.color, whiteSpace: 'nowrap', flexShrink: 0 }}>{badge.label}</span>
+                        </div>
+                        <div className="mobile-card-sub">
+                          {u.type === 'student' ? 'শিক্ষার্থী' : 'শিক্ষক'}
+                          {u.rollNumber ? ` • রোল: ${u.rollNumber}` : ''}
+                          {u.phone ? ` • ফোন: ${u.phone}` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                      <div><span className="lbl">ডিভাইস আইডি (PIN)</span><span className="val" style={{ fontFamily: 'monospace' }}>{u.effectiveDeviceUserId || '—'}</span></div>
+                      <div><span className="lbl">{u.type === 'student' ? 'শ্রেণি / সেকশন' : 'পদবী'}</span><span className="val">{u.type === 'student' ? `${classes.find(c => c._id === u.classLevel)?.name || u.classLevel || '—'}${u.section ? ` (${u.section})` : ''}` : (u.designation || 'শিক্ষক')}</span></div>
+                      <div><span className="lbl">মেশিনে সর্বশেষ সিঙ্ক</span><span className="val">{u.lastSyncedAt ? fmt(u.lastSyncedAt) : 'কখনও নয়'}</span></div>
+                    </div>
+                    <div className="mobile-card-sub" style={{ marginTop: 0 }}>ডাটাবেজ আপডেট: {fmt(u.updatedAt)}</div>
+                    <div className="mobile-card-actions">
+                      <button className="btn btn-secondary btn-sm" onClick={() => handleUploadUsers([u])}>
+                        <UploadCloud size={14} /> ডিভাইসে আপলোড
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="desktop-table-view" style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem', textAlign: 'left' }}>
                 <thead>
                   <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600 }}>
