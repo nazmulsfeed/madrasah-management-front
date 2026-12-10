@@ -1468,7 +1468,25 @@ export default function ReportsPage() {
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color)' }}>
               <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>সাম্প্রতিক পরীক্ষাসমূহ</h3>
             </div>
-            <table className="table">
+            <>
+
+            <div className="mobile-cards reports-exam-cards" style={{ padding: '12px' }}>
+              {exams.recent.map(exam => (
+                <div key={exam._id} className="mobile-card-item">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h4 className="mobile-card-name">{exam.name}</h4>
+                      <div className="mobile-card-sub">{exam.classLevel?.name || 'সকল শ্রেণি'} • {exam.startDate ? formatDateDDMMYYYY(exam.startDate) : '—'}</div>
+                    </div>
+                    <span className={`badge ${exam.status === 'published' ? 'badge-active' : exam.status === 'completed' ? 'badge-info' : exam.status === 'ongoing' ? 'badge-warning' : 'badge-muted'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                      {exam.status === 'upcoming' ? 'আসন্ন' : exam.status === 'ongoing' ? 'চলমান' : exam.status === 'completed' ? 'সমাপ্ত' : 'ফলাফল প্রকাশিত'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+<div className="desktop-table-view">
+<table className="table">
               <thead><tr><th>পরীক্ষার নাম</th><th>শ্রেণি</th><th>শুরুর তারিখ</th><th>অবস্থা</th></tr></thead>
               <tbody>
                 {exams.recent.map(exam => (
@@ -1485,6 +1503,8 @@ export default function ReportsPage() {
                 ))}
               </tbody>
             </table>
+</div>
+</>
           </div>
         )}
       </section>
@@ -1730,7 +1750,25 @@ export default function ReportsPage() {
                         </span>
                       </div>
                     </div>
-                    <table className="table">
+                    <>
+
+                    <div className="mobile-cards reports-marks-cards" style={{ padding: 0 }}>
+                      {er.subjects.map((sub, si) => (
+                        <div key={si} className="mobile-card-item">
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                            <h4 className="mobile-card-name">{sub.subject?.name || '—'}</h4>
+                            <span className="badge badge-muted" style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>{sub.grade || '—'}</span>
+                          </div>
+                          <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                            <div><span className="lbl">প্রাপ্ত নম্বর</span><span className="val">{sub.marksObtained}</span></div>
+                            <div><span className="lbl">মোট নম্বর</span><span className="val">{sub.totalMarks}</span></div>
+                            <div><span className="lbl">শতাংশ</span><span className="val">{sub.percentage}%</span></div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+<div className="desktop-table-view">
+<table className="table">
                       <thead>
                         <tr>
                           <th style={{ textAlign: 'center' }}>বিষয়</th>
@@ -1768,6 +1806,8 @@ export default function ReportsPage() {
                         ))}
                       </tbody>
                     </table>
+</div>
+</>
                   </div>
                 ))
               )}
@@ -1880,7 +1920,34 @@ export default function ReportsPage() {
                     </button>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
-                  <table className="table" style={{ margin: 0 }}>
+                  <>
+
+                  <div className="mobile-cards reports-summary-cards" style={{ padding: 0 }}>
+                    {summaryData.summary.map((row, i) => {
+                      const rate = row.total > 0 ? Math.round((row.present / row.total) * 100) : 0;
+                      return (
+                        <div key={i} className="mobile-card-item">
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                            <div style={{ minWidth: 0 }}>
+                              <h4 className="mobile-card-name">{row.classLevel}</h4>
+                              <div className="mobile-card-sub">{row.date} • মোট {row.total} জন</div>
+                            </div>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: rate >= 75 ? 'rgba(16,185,129,0.15)' : rate >= 50 ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)', color: rate >= 75 ? '#059669' : rate >= 50 ? '#d97706' : '#dc2626' }}>
+                              {rate}%
+                            </span>
+                          </div>
+                          <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+                            <div><span className="lbl">উপস্থিত</span><span className="val" style={{ color: '#10b981' }}>{row.present}</span></div>
+                            <div><span className="lbl">অনুপস্থিত</span><span className="val" style={{ color: '#ef4444' }}>{row.absent}</span></div>
+                            <div><span className="lbl">বিলম্ব</span><span className="val" style={{ color: '#f59e0b' }}>{row.late}</span></div>
+                            <div><span className="lbl">ছুটি</span><span className="val" style={{ color: '#3b82f6' }}>{row.on_leave}</span></div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+<div className="desktop-table-view">
+<table className="table" style={{ margin: 0 }}>
                     <thead>
                       <tr>
                         <th>তারিখ</th>
@@ -1915,6 +1982,8 @@ export default function ReportsPage() {
                       })}
                     </tbody>
                   </table>
+</div>
+</>
                 </div>
                 </div>
               )}
@@ -1948,7 +2017,35 @@ export default function ReportsPage() {
                 </div>
               ) : (
                 <div style={{ overflowX: 'auto' }}>
-                  <table className="table" style={{ margin: 0 }}>
+                  <>
+
+                  <div className="mobile-cards reports-punch-cards" style={{ padding: 0 }}>
+                    {punchData.records.map((rec, i) => (
+                      <div key={i} className="mobile-card-item">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <h4 className="mobile-card-name">{rec.student.name}</h4>
+                            <div className="mobile-card-sub">ID: {rec.student.studentId} • {rec.student.className || '—'} • {rec.date}</div>
+                          </div>
+                          <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', flexShrink: 0, background: getStatusColor(rec.status) + '20', color: getStatusColor(rec.status) }}>
+                            {getStatusLabel(rec.status)}
+                          </span>
+                        </div>
+                        <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                          <div><span className="lbl">ইন-টাইম</span><span className="val" style={{ color: '#10b981' }}>{rec.inTime || '—'}</span></div>
+                          <div><span className="lbl">আউট-টাইম</span><span className="val" style={{ color: '#6366f1' }}>{rec.outTime || '—'}</span></div>
+                          <div><span className="lbl">পাঞ্চ সংখ্যা</span><span className="val">{rec.punchCount} বার</span></div>
+                        </div>
+                        {rec.punchTimes && rec.punchTimes.length > 0 && (
+                          <div className="mobile-card-sub" style={{ marginTop: 0 }}>
+                            সকল পাঞ্চ: {rec.punchTimes.map((t, ti) => `${ti + 1}. ${t}`).join(' • ')}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+<div className="desktop-table-view">
+<table className="table" style={{ margin: 0 }}>
                     <thead>
                       <tr>
                         <th>তারিখ</th>
@@ -2003,6 +2100,8 @@ export default function ReportsPage() {
                       ))}
                     </tbody>
                   </table>
+</div>
+</>
                 </div>
               )}
             </div>
