@@ -3958,3 +3958,24 @@ input, select, textarea, button, .form-input, .form-select, .btn {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+/* ── Zindagi: topbar dropdowns are mint surfaces, so reset the light
+   chrome text variables back to dark-on-mint inside them ── */
+[data-theme='zindagi'] .global-search-dropdown,
+[data-theme='zindagi'] .notification-dropdown-menu {
+  --text-primary: #0C2B24;
+  --text-secondary: #3D5A50;
+  --text-muted: #648276;
+  --border-color: #A9CDBB;
+  background: #E9F6F0;
+  color: #0C2B24;
+}
+/* Search input stays translucent deep-teal on focus (light text readable) */
+[data-theme='zindagi'] .topbar-search input:focus {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #F2F8F5;
+  border-color: rgba(233, 246, 240, 0.45);
+}
+[data-theme='zindagi'] .topbar-search input::placeholder {
+  color: #BFE0D2;
+}

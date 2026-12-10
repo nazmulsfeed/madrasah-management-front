@@ -312,7 +312,7 @@ export default function GlobalSearch() {
                       transition: 'background 0.15s ease',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                      e.currentTarget.style.background = 'var(--bg-hover)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'transparent';
@@ -385,7 +385,7 @@ export default function GlobalSearch() {
                     transition: 'background 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                    e.currentTarget.style.background = 'var(--bg-hover)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'transparent';
@@ -445,7 +445,7 @@ export default function GlobalSearch() {
                         {student.studentId && (
                           <span
                             style={{
-                              background: 'rgba(255,255,255,0.08)',
+                              background: 'var(--bg-tertiary)',
                               padding: '1px 5px',
                               borderRadius: '4px',
                             }}
@@ -509,7 +509,7 @@ export default function GlobalSearch() {
                     transition: 'background 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                    e.currentTarget.style.background = 'var(--bg-hover)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'transparent';
@@ -568,7 +568,7 @@ export default function GlobalSearch() {
                         <span
                           style={{
                             background: 'rgba(99, 102, 241, 0.15)',
-                            color: '#a5b4fc',
+                            color: '#4338ca',
                             padding: '1px 5px',
                             borderRadius: '4px',
                           }}
