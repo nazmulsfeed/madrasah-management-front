@@ -63,7 +63,34 @@ export default function BankReconciliationPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards bank-rec-cards" style={{ padding: 0 }}>
+            {checks.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো পেন্ডিং ট্রানজেকশন নেই</div>
+            ) : checks.map((c) => (
+              <div key={c._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{c.bankName}</h4>
+                    <div className="mobile-card-sub">চেক নং: {c.checkNumber} • {c.type === 'received' ? 'প্রাপ্ত চেক' : 'প্রদত্ত চেক'}</div>
+                  </div>
+                  <span className={`badge ${c.type === 'received' ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {c.type === 'received' ? 'প্রাপ্ত' : 'প্রদত্ত'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">ইস্যুর তারিখ</span><span className="val">{new Date(c.issueDate).toLocaleDateString('bn-BD')}</span></div>
+                  <div><span className="lbl">পরিমাণ (৳)</span><span className="val">{c.amount.toLocaleString('en-IN')}</span></div>
+                </div>
+                <div className="mobile-card-actions">
+                  <button className="btn btn-success btn-sm" onClick={() => handleReconcile(c._id, 'cleared')}>ক্লিয়ারড হিসেবে চিহ্নিত করুন</button>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>চেক নম্বর</th>
@@ -101,6 +128,8 @@ export default function BankReconciliationPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       )}
     </div>

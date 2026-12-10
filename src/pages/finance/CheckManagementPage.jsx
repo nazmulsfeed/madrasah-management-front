@@ -70,7 +70,31 @@ export default function CheckManagementPage() {
         </div>
       ) : (
         <div className="card table-responsive">
-          <table className="table">
+          <>
+
+          <div className="mobile-cards check-mobile-cards" style={{ padding: 0 }}>
+            {checks.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>কোনো চেকের তথ্য পাওয়া যায়নি</div>
+            ) : checks.map((c) => (
+              <div key={c._id} className="mobile-card-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <h4 className="mobile-card-name">{c.bankName}</h4>
+                    <div className="mobile-card-sub">চেক নং: {c.checkNumber} • {c.type === 'received' ? 'প্রাপ্ত চেক' : 'প্রদত্ত চেক'}</div>
+                  </div>
+                  <span className={`badge ${c.status === 'cleared' ? 'badge-success' : c.status === 'bounced' ? 'badge-danger' : 'badge-primary'}`} style={{ fontSize: '0.7rem', padding: '2px 8px', flexShrink: 0 }}>
+                    {c.status === 'cleared' ? 'ক্লিয়ারড' : c.status === 'bounced' ? 'বাউন্সড' : 'পেন্ডিং'}
+                  </span>
+                </div>
+                <div className="mobile-info-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+                  <div><span className="lbl">ইস্যুর তারিখ</span><span className="val">{new Date(c.issueDate).toLocaleDateString('bn-BD')}</span></div>
+                  <div><span className="lbl">পরিমাণ (৳)</span><span className="val">{c.amount.toLocaleString('en-IN')}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+<div className="desktop-table-view">
+<table className="table">
             <thead>
               <tr>
                 <th>চেক নম্বর</th>
@@ -113,6 +137,8 @@ export default function CheckManagementPage() {
               )}
             </tbody>
           </table>
+</div>
+</>
         </div>
       )}
 
